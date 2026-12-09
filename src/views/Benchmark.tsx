@@ -27,14 +27,14 @@ export default function Benchmark() {
   return (
     <>
       <section className="hero compact">
-        <span className="mono muted">Benchmark & insights · {period.label}</span>
+        <span className="mono muted">Comparativo e alertas · {period.label}</span>
         <h1>Quem está <span className="mark">voando</span> e onde dói</h1>
       </section>
       <div className="grid">
-        <Card title="Ranking por score" span={8} right={<span className="mono muted small">org. ponderado {org.weighted ?? 'n/d'} · simples {org.simple ?? 'n/d'}</span>}>
+        <Card title="Classificação por nota" span={8} right={<span className="mono muted small">org. ponderada {org.weighted ?? 'n/d'} · simples {org.simple ?? 'n/d'}</span>}>
           <div className="table-wrap">
             <table>
-              <thead className="mono"><tr><th>#</th><th>Squad</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Score</th></tr></thead>
+              <thead className="mono"><tr><th>#</th><th>Time</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Nota</th></tr></thead>
               <tbody>
                 {rankPage.items.map(r => (
                   <tr key={r.s}>
@@ -54,10 +54,10 @@ export default function Benchmark() {
           </div>
           {rankPage.pager}
           {unranked.length > 0 && (
-            <p className="muted small">Sem entregas no período (fora do ranking): {unranked.map(r => `${r.name} · ${r.m.internalBugs} int. / ${r.m.externalBugs} ext.`).join(' · ')}</p>
+            <p className="muted small">Sem entregas no período (fora da classificação): {unranked.map(r => `${r.name} · ${r.m.internalBugs} int. / ${r.m.externalBugs} ext.`).join(' · ')}</p>
           )}
         </Card>
-        <Card title="Score por squad" span={4}>
+        <Card title="Nota por time" span={4}>
           <ResponsiveContainer width="100%" height={Math.max(160, ranked.length * 48)}>
             <BarChart data={ranked.map(r => ({ name: r.name, score: r.m.score }))} layout="vertical" margin={{ left: 10, right: 16 }}>
               <CartesianGrid stroke="var(--border)" horizontal={false} />
@@ -70,7 +70,7 @@ export default function Benchmark() {
             </BarChart>
           </ResponsiveContainer>
         </Card>
-        <Card title={`Insights automáticos · metas: rejeição ≤ ${g.rejection}% · externos ≤ ${g.external}% · aging ${g.agingDays}d`}
+        <Card title={`Alertas automáticos · metas: rejeição ≤ ${g.rejection}% · externos ≤ ${g.external}% · parado em teste ${g.agingDays}d`}
           right={<Segmented value={tone} onChange={setTone} options={[
             { id: 'all', label: `Todos ${insights.length}` },
             { id: 'crit', label: `Críticos ${count('crit')}` },
@@ -78,7 +78,7 @@ export default function Benchmark() {
             { id: 'ok', label: `Positivos ${count('ok')}` },
           ]} />}>
           <div className="insights">
-            {shown.length ? insPage.items.map(i => <InsightCard key={i.rule + i.title} insight={i} />) : <p className="muted">Nenhum insight nesta categoria.</p>}
+            {shown.length ? insPage.items.map(i => <InsightCard key={i.rule + i.title} insight={i} />) : <p className="muted">Nenhum alerta nesta categoria.</p>}
           </div>
           {insPage.pager}
         </Card>

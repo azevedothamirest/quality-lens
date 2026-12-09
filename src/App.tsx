@@ -9,7 +9,7 @@ import Settings from './views/Settings'
 
 const NAV: { id: View; label: string }[] = [
   { id: 'overview', label: 'Visão geral' },
-  { id: 'benchmark', label: 'Insights' },
+  { id: 'benchmark', label: 'Alertas' },
   { id: 'flow', label: 'Fluxo' },
   { id: 'deliveries', label: 'Entregas' },
   { id: 'bugs', label: 'Ocorrências' },
@@ -59,7 +59,7 @@ function Shell() {
               )
             })}
           </div>
-          {data.source === 'demo' && <span className="chip mono warn-chip">dados demo</span>}
+          {data.source === 'demo' && <span className="chip mono warn-chip">dados de demonstração</span>}
         </div>
       )}
 
@@ -74,8 +74,8 @@ function Shell() {
       </main>
 
       <footer className="mono no-print">
-        <span>Quality Lens · seus dados ficam no seu navegador</span>
-        <a href="https://instagram.com/qa.thami" target="_blank" rel="noreferrer">by @qa.thami</a>
+        <span>Quality Lens · seus dados ficam no seu navegador · <a href="https://github.com/azevedothamirest/quality-lens/blob/main/LICENSE" target="_blank" rel="noreferrer">licença MIT</a></span>
+        <a href="https://instagram.com/qa.thami" target="_blank" rel="noreferrer">por @qa.thami</a>
       </footer>
     </div>
   )

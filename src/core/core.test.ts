@@ -127,7 +127,7 @@ describe('insights', () => {
     ])
     const crit = generateInsights(is, ['A', 'B'], ['2026-05'], S, { now }).filter(i => i.rule === 'critical-bugs')
     expect(crit).toHaveLength(1)
-    expect(crit[0].title).toContain('2 de 2 squads')
+    expect(crit[0].title).toContain('2 de 2 times')
     expect(crit[0].rows).toHaveLength(2)
   })
   it('aging de teste só dispara acima do limite e some com includeNow=false', () => {

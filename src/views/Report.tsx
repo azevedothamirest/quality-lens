@@ -74,13 +74,13 @@ export default function Report() {
           </div>
           <button className="pill" onClick={() => print()}>Gerar PDF</button>
         </div>
-        <p className="muted small">“Gerar PDF” abre a impressão do navegador: escolha “Salvar como PDF”. Sem squads marcadas = todas.</p>
+        <p className="muted small">“Gerar PDF” abre a impressão do navegador: escolha “Salvar como PDF”. Sem times marcados = todos.</p>
       </div>
 
       <article className="report">
         <header className="report-head">
           <div>
-            <span className="mono muted">Relatório de qualidade · {squads.length === allSquads.length ? 'todas as squads' : squads.map(name).join(', ')}</span>
+            <span className="mono muted">Relatório de qualidade · {squads.length === allSquads.length ? 'todos os times' : squads.map(name).join(', ')}</span>
             <h1>{period.label}</h1>
           </div>
           <div className="brand mono"><span className="dot" /> Quality Lens</div>
@@ -90,11 +90,11 @@ export default function Report() {
           <div><span className="mono muted">Entregas</span><strong>{m.delivered}</strong></div>
           <div><span className="mono muted">Bugs internos</span><strong>{m.internalBugs}</strong><small className={goalCls(withinGoal.rejection(m, g))}>{fmtPct(m.rejection)} · meta {g.rejection}%</small></div>
           <div><span className="mono muted">Bugs externos</span><strong>{m.externalBugs}</strong><small className={goalCls(withinGoal.external(m, g))}>{fmtPct(m.externalRate)} · meta {g.external}%</small></div>
-          <div><span className="mono muted">Score</span><strong>{squads.length > 1 ? org.weighted ?? 'n/d' : m.score ?? 'n/d'}</strong><small>{scoreBand(squads.length > 1 ? org.weighted : m.score).label}</small></div>
+          <div><span className="mono muted">Nota</span><strong>{squads.length > 1 ? org.weighted ?? 'n/d' : m.score ?? 'n/d'}</strong><small>{scoreBand(squads.length > 1 ? org.weighted : m.score).label}</small></div>
         </section>
 
         <h2 className="mono">Fluxo</h2>
-        <p>Backlog {m.inBacklog} · Em desenvolvimento {m.inDev} · Em teste {m.inTest} · Concluído {m.delivered} — 1º ciclo de QA {fmtPct(m.firstPass)} · Sprint completion {fmtPct(m.completion)} · Flow efficiency {fmtPct(m.flowEfficiency)}</p>
+        <p>A fazer {m.inBacklog} · Em desenvolvimento {m.inDev} · Em teste {m.inTest} · Concluído {m.delivered} — 1º ciclo de QA {fmtPct(m.firstPass)} · Taxa de conclusão {fmtPct(m.completion)} · Eficiência do fluxo {fmtPct(m.flowEfficiency)}</p>
 
         <h2 className="mono">Pontos de atenção</h2>
         {insights.length ? (
@@ -113,16 +113,16 @@ export default function Report() {
         {history.length > 1 && (
           <>
             <h2 className="mono">Evolução</h2>
-            <LineChart width={680} height={200} data={history.map(h => ({ name: h.p.label, Score: h.m.score, '% Rejeição': h.m.rejection && +h.m.rejection.toFixed(1), '% Externos': h.m.externalRate && +h.m.externalRate.toFixed(1) }))}>
+            <LineChart width={680} height={200} data={history.map(h => ({ name: h.p.label, Nota: h.m.score, '% Rejeição': h.m.rejection && +h.m.rejection.toFixed(1), '% Externos': h.m.externalRate && +h.m.externalRate.toFixed(1) }))}>
               <CartesianGrid stroke="#ddd" vertical={false} />
               <XAxis dataKey="name" fontSize={11} /><YAxis fontSize={11} />
               <Legend />
-              <Line dataKey="Score" stroke="#7c5ce0" strokeWidth={2} isAnimationActive={false} />
+              <Line dataKey="Nota" stroke="#7c5ce0" strokeWidth={2} isAnimationActive={false} />
               <Line dataKey="% Rejeição" stroke={chartColors.warn} strokeWidth={2} isAnimationActive={false} />
               <Line dataKey="% Externos" stroke="#12a548" strokeWidth={2} isAnimationActive={false} />
             </LineChart>
             <table>
-              <thead className="mono"><tr><th>Período</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Score</th></tr></thead>
+              <thead className="mono"><tr><th>Período</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Nota</th></tr></thead>
               <tbody>{histPage.items.map(h => <MetricRow key={h.p.id} label={h.p.label} mm={h.m} />)}</tbody>
             </table>
             {histPage.pager}
@@ -131,9 +131,9 @@ export default function Report() {
 
         {squads.length > 1 && (
           <>
-            <h2 className="mono page-break">Comparativo entre squads</h2>
+            <h2 className="mono page-break">Comparativo entre times</h2>
             <table>
-              <thead className="mono"><tr><th>Squad</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Score</th></tr></thead>
+              <thead className="mono"><tr><th>Time</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Nota</th></tr></thead>
               <tbody>{perPage.items.map(x => <MetricRow key={x.s} label={name(x.s)} mm={x.m} />)}</tbody>
             </table>
             {perPage.pager}

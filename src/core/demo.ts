@@ -12,13 +12,13 @@ function rng(seed: number) {
 }
 
 const FEATURES = [
-  'Cadastro por convite', 'Login com biometria', 'Upload de foto de perfil', 'Modo escuro', 'Busca com filtros',
-  'Notificações push', 'Painel do gestor', 'Exportar CSV', 'Agenda de eventos', 'Chat em tempo real',
-  'Tela de onboarding', 'Comentários em posts', 'Webhook de status', 'Preferências de idioma', 'Galeria de imagens',
+  'Cadastro por convite', 'Entrada com biometria', 'Envio de foto de perfil', 'Modo escuro', 'Busca com filtros',
+  'Notificações no celular', 'Painel do gestor', 'Exportar planilha', 'Agenda de eventos', 'Conversa em tempo real',
+  'Tela de boas-vindas', 'Comentários em posts', 'Aviso automático de status', 'Preferências de idioma', 'Galeria de imagens',
 ]
 const BUGS = [
-  'Texto cortado no card', 'Botão some no mobile', 'Timeout ao salvar', 'Data no fuso errado', 'Mensagem de erro genérica',
-  'Duplicidade no envio', 'Filtro ignora acentos', 'Layout quebra em 320px', 'Sessão expira cedo', 'Imagem não carrega no Safari',
+  'Texto cortado no card', 'Botão some no mobile', 'Demora excessiva ao salvar', 'Data no fuso errado', 'Mensagem de erro vaga',
+  'Duplicidade no envio', 'Filtro ignora acentos', 'Tela quebra em celular pequeno', 'Sessão expira cedo', 'Imagem não carrega no Safari',
 ]
 
 interface Profile { prefix: string; perMonth: number; internal: number; external: number; drift: number }
@@ -55,7 +55,7 @@ export function demoIssues(today = new Date()): RawIssue[] {
         const isCurrent = back === 0
         const roll = r()
         const status = isCurrent
-          ? roll < 0.35 ? 'Concluído' : roll < 0.6 ? 'Em Teste' : roll < 0.85 ? 'Em Desenvolvimento' : 'Backlog'
+          ? roll < 0.35 ? 'Concluído' : roll < 0.6 ? 'Em Teste' : roll < 0.85 ? 'Em Desenvolvimento' : 'A fazer'
           : roll < 0.93 ? 'Done' : roll < 0.97 ? 'Em Teste' : 'Cancelado'
         const resolved = status === 'Done' || status === 'Concluído'
           ? new Date(created.getTime() + (2 + r() * 12) * 86_400_000)

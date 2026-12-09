@@ -78,7 +78,7 @@ const rules: Rule[] = [
       rule: 'streak-rejection', tone: 'crit', scope: 'history', magnitude: st.len,
       title: 'Rejeição acima da meta por meses seguidos',
       rows: [{ squad: c.name(s), value: `${st.len} meses`, note: `até ${monthLabel(st.end)}${st.ongoing ? ' · em curso' : ''}` }],
-      action: 'Revise critérios de aceite e testes antes do QA. Se quase todas estouram, a meta pode estar desalinhada.',
+      action: 'Revise critérios de aceite e testes antes do QA. Se quase todos estouram, a meta pode estar desalinhada.',
       drill: { squad: s, kind: 'internalBug' },
     }]
   }),
@@ -116,7 +116,7 @@ const rules: Rule[] = [
       rule: 'test-aging', tone: 'crit', scope: 'now', magnitude: oldest,
       title: `Entregas paradas em teste há mais de ${c.settings.goals.agingDays} dias`,
       rows: [{ squad: c.name(s), value: `${stuck.length}`, note: `mais antiga: ${Math.round(oldest)} dias` }],
-      action: 'Fila de QA travada: verifique ambiente, massa de dados ou dependência de outro time.',
+      action: 'Fila de teste travada: verifique ambiente, massa de dados ou dependência de outro time.',
       drill: { squad: s, kind: 'delivery', keys: stuck.map(i => i.key) },
     }]
   }),
@@ -192,7 +192,7 @@ const rules: Rule[] = [
       rule: 'untracked', tone: 'warn', scope: 'period', magnitude: orphans.length / bugs.length,
       title: `${p((orphans.length / bugs.length) * 100)} dos bugs sem item de origem`,
       rows: [{ squad: 'Organização', value: `${orphans.length} de ${bugs.length}` }],
-      action: 'Preencha o campo pai/épico nos bugs: sem isso não dá para saber de onde vêm.',
+      action: 'Preencha o item pai ou o épico nos bugs: sem isso não dá para saber de onde vêm.',
       drill: { keys: orphans.map(b => b.key) },
     }]
   },
@@ -205,7 +205,7 @@ const rules: Rule[] = [
       rule: 'first-pass', tone: 'warn' as Tone, scope: 'period' as Scope, magnitude: avg - x.m.firstPass!,
       title: '1º ciclo de QA abaixo da média',
       rows: [{ squad: c.name(x.s), value: p(x.m.firstPass!), note: `média ${p(avg)}` }],
-      action: 'Entregas voltando do QA: experimente uma demo rápida dev→QA antes de mover para teste.',
+      action: 'Entregas voltando do QA: experimente uma demonstração rápida do dev para o QA antes de mover para teste.',
       drill: { squad: x.s, kind: 'internalBug' as const, months: c.months },
     }))
   },
@@ -220,7 +220,7 @@ const rules: Rule[] = [
       if (prev.length < 2 || cur.score <= Math.max(...prev)) return []
       return [{
         rule: 'best-score', tone: 'ok', scope: 'window', magnitude: cur.score,
-        title: 'Melhor score dos últimos 6 meses',
+        title: 'Melhor nota dos últimos 6 meses',
         rows: [{ squad: c.name(s), value: String(cur.score), note: `anterior máx. ${Math.max(...prev)}` }],
       }]
     })
@@ -261,7 +261,7 @@ function consolidate(list: Insight[], totalSquads: number): Insight[] {
     const rows = g.flatMap(i => i.rows)
     return {
       ...g[0],
-      title: `${g[0].title} · ${g.length} de ${totalSquads} squads`,
+      title: `${g[0].title} · ${g.length} de ${totalSquads} times`,
       rows,
       magnitude: Math.max(...g.map(i => i.magnitude)) + g.length * 100,
       drill: g[0].drill ? { ...g[0].drill, squad: undefined, keys: g.flatMap(i => i.drill?.keys ?? []) || undefined } : undefined,

@@ -41,7 +41,7 @@ export default function Overview() {
   return (
     <>
       <section className="hero">
-        <span className="mono muted">Visão geral · {period.label} · {squads.length} squad{squads.length > 1 ? 's' : ''}</span>
+        <span className="mono muted">Visão geral · {period.label} · {squads.length} time{squads.length > 1 ? 's' : ''}</span>
         <h1>A qualidade do seu time, <span className="mark">em foco</span></h1>
       </section>
       <div className="grid">
@@ -50,7 +50,7 @@ export default function Overview() {
           sub={<>{m.internalBugs} bugs internos · <Delta now={m.rejection} before={prev.rejection} invert /></>} />
         <Kpi label={`Bugs externos · meta ${g.external}%`} value={fmtPct(m.externalRate)} tone={tone(withinGoal.external(m, g))}
           sub={<>{m.externalBugs} em produção · {m.criticalExternal} críticos</>} />
-        <Kpi label="Score da organização" value={org.weighted ?? 'n/d'} tone={scoreBand(org.weighted).tone}
+        <Kpi label="Nota da organização" value={org.weighted ?? 'n/d'} tone={scoreBand(org.weighted).tone}
           sub={<>{scoreBand(org.weighted).label} · média simples {org.simple ?? 'n/d'}{org.divergent && <span className="down"> · ⚠ divergência</span>}</>} />
 
         <Card title="Últimos 12 meses" span={8}>
@@ -72,15 +72,15 @@ export default function Overview() {
         <Card title="Fluxo no período" span={4}>
           <dl className="stats">
             <div><dt>1º ciclo de QA</dt><dd className={withinGoal.firstPass(m, g) === false ? 'down' : ''}>{fmtPct(m.firstPass)}</dd></div>
-            <div><dt>Sprint completion</dt><dd>{fmtPct(m.completion)}</dd></div>
-            <div><dt>Flow efficiency</dt><dd>{fmtPct(m.flowEfficiency)}</dd></div>
+            <div><dt>Taxa de conclusão</dt><dd>{fmtPct(m.completion)}</dd></div>
+            <div><dt>Eficiência do fluxo</dt><dd>{fmtPct(m.flowEfficiency)}</dd></div>
             <div><dt>Em teste agora</dt><dd>{m.inTest}</dd></div>
-            <div><dt>Score do período</dt><dd><ScoreBadge score={m.score} /></dd></div>
+            <div><dt>Nota do período</dt><dd><ScoreBadge score={m.score} /></dd></div>
           </dl>
           {m.smallSample && <p className="muted small">⚠ Amostra pequena (menos de 5 entregas): leia com cautela.</p>}
         </Card>
 
-        <Card title="Onde olhar primeiro" right={<button className="link mono" onClick={() => go('benchmark')}>Todos os insights ↗</button>}>
+        <Card title="Onde olhar primeiro" right={<button className="link mono" onClick={() => go('benchmark')}>Todos os alertas ↗</button>}>
           <div className="insights">
             {top.length ? top.map(i => <InsightCard key={i.rule + i.title} insight={i} />) : <p className="muted">Nada fora do esperado neste período.</p>}
           </div>

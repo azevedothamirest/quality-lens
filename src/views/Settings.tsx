@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Card } from '../components/ui'
 import { defaultSettings } from '../core/classify'
 import { parseCsv } from '../core/csv'
@@ -13,8 +13,57 @@ function ListField({ label, value, onChange }: { label: string; value: string[];
   return (
     <label className="field">
       <span className="mono">{label}</span>
-      <textarea rows={2} value={value.join(', ')} onChange={e => onChange(e.target.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))} />
+      <textarea rows={3} value={value.join(', ')} onChange={e => onChange(e.target.value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean))} />
     </label>
+  )
+}
+
+const STAGE_LABEL = { backlog: 'a fazer', test: 'em teste', done: 'concluído', cancelled: 'cancelado' } as const
+
+const SUMMARY: [string, (r: Rules) => string[]][] = [
+  ['Entregas', r => r.deliveryTypes],
+  ['Bugs externos', r => r.externalBugTypes],
+  ['Bugs internos', r => [...r.internalBugTypes, ...r.internalBugLabels]],
+  ['Status de teste', r => r.stages.test],
+  ['Status concluído', r => r.stages.done],
+  ['Status cancelado', r => r.stages.cancelled],
+]
+
+/** Popup com as regras de leitura do Jira. Edita uma cópia; só grava ao salvar. */
+function RulesModal({ rules, onSave, onClose }: { rules: Rules; onSave: (r: Rules) => void; onClose: () => void }) {
+  const [r, setR] = useState(rules)
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  const set = <K extends keyof Rules>(k: K, v: Rules[K]) => setR({ ...r, [k]: v })
+  return (
+    <dialog ref={ref} className="modal" onClose={onClose} onClick={e => e.target === ref.current && ref.current?.close()}>
+      <header>
+        <h2>Como ler o seu Jira</h2>
+        <button className="ghost" onClick={() => ref.current?.close()} aria-label="Fechar">✕</button>
+      </header>
+      <p className="muted small">Separe por vírgula; maiúsculas não importam. Status que não aparecem em nenhuma lista contam como “em desenvolvimento”.</p>
+      <div className="modal-body">
+        <fieldset>
+          <legend className="mono">Tipos de item</legend>
+          <ListField label="Entrega" value={r.deliveryTypes} onChange={v => set('deliveryTypes', v)} />
+          <ListField label="Bug externo (produção)" value={r.externalBugTypes} onChange={v => set('externalBugTypes', v)} />
+          <ListField label="Bug interno (achado no QA)" value={r.internalBugTypes} onChange={v => set('internalBugTypes', v)} />
+          <ListField label="Etiquetas de bug interno" value={r.internalBugLabels} onChange={v => set('internalBugLabels', v)} />
+        </fieldset>
+        <fieldset>
+          <legend className="mono">Status</legend>
+          {(['backlog', 'test', 'done', 'cancelled'] as const).map(st => (
+            <ListField key={st} label={STAGE_LABEL[st]} value={r.stages[st]} onChange={v => set('stages', { ...r.stages, [st]: v })} />
+          ))}
+        </fieldset>
+      </div>
+      <footer>
+        <button className="ghost" onClick={() => setR(defaultSettings.rules)}>Restaurar padrões</button>
+        <span className="grow" />
+        <button className="ghost" onClick={() => ref.current?.close()}>Cancelar</button>
+        <button className="pill" onClick={() => onSave(r)}>Salvar regras</button>
+      </footer>
+    </dialog>
   )
 }
 
@@ -25,11 +74,11 @@ export default function Settings() {
   const file = useRef<HTMLInputElement>(null)
 
   const setGoal = (k: keyof Goals, v: number) => setDraft({ ...draft, goals: { ...draft.goals, [k]: v } })
-  const setRule = <K extends keyof Rules>(k: K, v: Rules[K]) => setDraft({ ...draft, rules: { ...draft.rules, [k]: v } })
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings)
   const prefixes = [...new Set([...allSquads, ...Object.keys(draft.squads)])].sort()
 
   const squadPage = usePaged(prefixes)
+  const [rulesOpen, setRulesOpen] = useState(false)
 
   async function onFile(f: File) {
     const text = await f.text()
@@ -62,14 +111,14 @@ export default function Settings() {
           <p className="muted small">Tudo fica no seu navegador. Nada é enviado para servidor nenhum.</p>
           <div className="row">
             <button className="pill" onClick={() => file.current?.click()}>Importar CSV ou JSON</button>
-            <button className="ghost" onClick={() => { replaceData(demoIssues(), 'demo'); setMsg({ tone: 'ok', text: 'Dados de demonstração restaurados.' }) }}>Usar dados demo</button>
+            <button className="ghost" onClick={() => { replaceData(demoIssues(), 'demo'); setMsg({ tone: 'ok', text: 'Dados de demonstração restaurados.' }) }}>Usar dados de demonstração</button>
             <input ref={file} type="file" accept=".csv,.json" hidden onChange={e => e.target.files?.[0] && onFile(e.target.files[0])} />
           </div>
           {msg && <p className={msg.tone === 'ok' ? 'up' : 'down'}>{msg.text}</p>}
           <details>
             <summary className="mono">Como exportar do Jira</summary>
             <ol className="small">
-              <li><strong>CSV:</strong> no Jira, busque as issues (JQL), clique em <em>Exportar → CSV (todos os campos)</em> e importe aqui.</li>
+              <li><strong>CSV:</strong> no Jira, busque os itens (JQL), clique em <em>Exportar → CSV (todos os campos)</em> e importe aqui.</li>
               <li><strong>API:</strong> rode <code>npm run sync</code> com o <code>.env</code> configurado; ele gera <code>jira-export.json</code> para importar aqui.</li>
             </ol>
           </details>
@@ -86,7 +135,7 @@ export default function Settings() {
           </div>
         </Card>
 
-        <Card title="Squads · prefixo da chave → nome" span={6}>
+        <Card title="Times · prefixo da chave → nome" span={6}>
           <div className="form-grid">
             {squadPage.items.map(p => (
               <label className="field" key={p}>
@@ -98,16 +147,13 @@ export default function Settings() {
           {squadPage.pager}
         </Card>
 
-        <Card title="Como ler o seu Jira" span={6}>
-          <p className="muted small">Separe por vírgula. Status que não aparecem em nenhuma lista contam como “em desenvolvimento”.</p>
-          <ListField label="Tipos de entrega" value={draft.rules.deliveryTypes} onChange={v => setRule('deliveryTypes', v)} />
-          <ListField label="Tipos de bug externo (produção)" value={draft.rules.externalBugTypes} onChange={v => setRule('externalBugTypes', v)} />
-          <ListField label="Tipos de bug interno (achado no QA)" value={draft.rules.internalBugTypes} onChange={v => setRule('internalBugTypes', v)} />
-          <ListField label="Labels de bug interno" value={draft.rules.internalBugLabels} onChange={v => setRule('internalBugLabels', v)} />
-          {(['backlog', 'test', 'done', 'cancelled'] as const).map(st => (
-            <ListField key={st} label={`Status · ${{ backlog: 'backlog', test: 'em teste', done: 'concluído', cancelled: 'cancelado' }[st]}`} value={draft.rules.stages[st]}
-              onChange={v => setRule('stages', { ...draft.rules.stages, [st]: v })} />
-          ))}
+        <Card title="Como ler o seu Jira" span={6} right={<button className="ghost small" onClick={() => setRulesOpen(true)}>Editar regras</button>}>
+          <dl className="rules-summary">
+            {SUMMARY.map(([label, get]) => {
+              const v = get(settings.rules)
+              return <div key={label}><dt className="muted">{label}</dt><dd title={v.join(', ')}>{v.length} {v.length === 1 ? 'nome' : 'nomes'}</dd></div>
+            })}
+          </dl>
         </Card>
       </div>
       <div className="savebar">
@@ -115,6 +161,17 @@ export default function Settings() {
         <button className="ghost" disabled={!dirty} onClick={() => setDraft(settings)}>Descartar</button>
         <button className="pill" disabled={!dirty} onClick={() => setSettings(draft)}>Salvar configuração</button>
       </div>
+      {rulesOpen && (
+        <RulesModal
+          rules={settings.rules}
+          onClose={() => setRulesOpen(false)}
+          onSave={rules => {
+            setSettings({ ...settings, rules })
+            setDraft(d => ({ ...d, rules }))
+            setRulesOpen(false)
+          }}
+        />
+      )}
     </>
   )
 }

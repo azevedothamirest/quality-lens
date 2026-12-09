@@ -2,7 +2,7 @@
 
 > A qualidade do seu time, **em foco**.
 
-Painel de qualidade de engenharia para times de QA. Lê as issues do Jira (CSV ou API), transforma em indicadores por squad e aponta sozinho onde vale olhar.
+Painel de qualidade de engenharia para times de QA. Lê as issues do Jira (CSV ou API), transforma em indicadores por time e aponta sozinho onde vale olhar.
 
 **Tudo roda no navegador.** Não tem servidor nem banco: seus dados ficam no `localStorage` da sua máquina.
 
@@ -10,19 +10,19 @@ Painel de qualidade de engenharia para times de QA. Lê as issues do Jira (CSV o
 
 | Tela | O que mostra |
 |---|---|
-| **Visão geral** | Entregas, % de rejeição, % de bugs externos e score da organização, com comparação ao período anterior e tendência de 12 meses |
-| **Insights** | Ranking por squad e 13 regras automáticas (críticas, de atenção e positivas), cada uma com atalho para os itens que a geraram |
-| **Fluxo** | Pipeline backlog → dev → teste → concluído, sprint completion, flow efficiency, 1º ciclo de QA e fila de teste parada |
+| **Visão geral** | Entregas, % de rejeição, % de bugs externos e nota da organização, com comparação ao período anterior e tendência de 12 meses |
+| **Alertas** | Ranking por time e 13 regras automáticas (críticas, de atenção e positivas), cada uma com atalho para os itens que a geraram |
+| **Fluxo** | Pipeline a fazer → desenvolvimento → teste → concluído, sprint completion, flow efficiency, 1º ciclo de QA e fila de teste parada |
 | **Entregas** | Tabela com busca e filtros por etapa e "com bugs" |
 | **Ocorrências** | Bugs internos e externos com a entrega/épico de origem e as entregas que mais geraram bugs |
-| **Relatórios** | Mensal, trimestral, semestral ou anual, de uma ou várias squads, exportado em PDF pela impressão do navegador |
-| **Configuração** | Importação, metas, nomes das squads e regras de leitura do Jira (tipos, status, labels), tudo pela tela |
+| **Relatórios** | Mensal, trimestral, semestral ou anual, de uma ou várias times, exportado em PDF pela impressão do navegador |
+| **Configuração** | Importação, metas, nomes das times e regras de leitura do Jira (tipos, status, etiquetas), tudo pela tela |
 
 ## Princípios
 
 - **Números honestos.** Squad sem entrega aparece como `n/d`, nunca como 0% nem 100%. Amostra pequena (menos de 5 entregas) é sinalizada e não concorre a destaque.
 - **Uma fórmula só.** Telas, insights e relatório usam o mesmo módulo de cálculo ([`src/core/metrics.ts`](src/core/metrics.ts)).
-- **Insights acionáveis.** Cada alerta traz uma sugestão e um atalho para as issues.
+- **Alertas acionáveis.** Cada alerta traz uma sugestão e um atalho para as issues.
 - **Configurável sem código.** Se o seu Jira usa "Homologação" ou um tipo "Bug interno" próprio, é só ajustar na tela.
 
 ## Rodando
@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5173. O app abre com dados de demonstração (squads fictícias: Girassol, Orquídea e Lavanda).
+Abra http://localhost:5173. O app abre com dados de demonstração (times fictícias: Girassol, Orquídea e Lavanda).
 
 ```bash
 npm test        # testes das regras de negócio (Vitest)

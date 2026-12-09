@@ -13,7 +13,7 @@ export default function Flow() {
   const m = useMemo(() => computeMetrics(scoped, period.months), [scoped, period])
   const per = useMemo(() => squads.map(s => {
     const x = computeMetrics(scoped.filter(i => i.squad === s), period.months)
-    return { name: settings.squads[s] ?? s, Backlog: x.inBacklog, 'Em dev': x.inDev, 'Em teste': x.inTest, Concluído: x.delivered, x }
+    return { name: settings.squads[s] ?? s, 'A fazer': x.inBacklog, 'Em desenvolvimento': x.inDev, 'Em teste': x.inTest, Concluído: x.delivered, x }
   }), [squads, scoped, period, settings])
 
   const stuck = useMemo(() => scoped
@@ -23,7 +23,7 @@ export default function Flow() {
 
   const queue = usePaged(stuck)
   const stages = [
-    { label: 'Backlog', n: m.inBacklog, c: 'var(--muted)' },
+    { label: 'A fazer', n: m.inBacklog, c: 'var(--muted)' },
     { label: 'Em desenvolvimento', n: m.inDev, c: chartColors.lilac },
     { label: 'Em teste', n: m.inTest, c: chartColors.warn },
     { label: 'Concluído', n: m.delivered, c: chartColors.green },
@@ -34,15 +34,15 @@ export default function Flow() {
     <>
       <section className="hero compact">
         <span className="mono muted">Fluxo de entrega · {period.label}</span>
-        <h1>Do backlog ao <span className="mark">deploy</span></h1>
+        <h1>Da ideia à <span className="mark">entrega</span></h1>
       </section>
       <div className="grid">
-        <Kpi label="Sprint completion" value={fmtPct(m.completion)} sub="(concluídas + ½ em teste) ÷ iniciadas" />
-        <Kpi label="Flow efficiency" value={fmtPct(m.flowEfficiency)} sub="concluídas ÷ iniciadas" />
+        <Kpi label="Taxa de conclusão" value={fmtPct(m.completion)} sub="(concluídas + ½ em teste) ÷ iniciadas" />
+        <Kpi label="Eficiência do fluxo" value={fmtPct(m.flowEfficiency)} sub="concluídas ÷ iniciadas" />
         <Kpi label={`1º ciclo de QA · meta ${g.firstPass}%`} value={fmtPct(m.firstPass)} tone={withinGoal.firstPass(m, g) === null ? 'na' : withinGoal.firstPass(m, g) ? 'ok' : 'crit'} sub="concluídas sem nenhum bug interno" />
         <Kpi label="Retrabalho" value={fmtPct(m.rejection)} sub={`${m.internalBugs} bugs internos ÷ ${m.delivered} entregas`} />
 
-        <Card title="Pipeline" span={12}>
+        <Card title="Etapas" span={12}>
           <div className="pipeline">
             {stages.map(s => (
               <div key={s.label} style={{ flexGrow: Math.max(s.n, 0.5) }}>
@@ -53,7 +53,7 @@ export default function Flow() {
           </div>
         </Card>
 
-        <Card title="Etapas por squad" span={7}>
+        <Card title="Etapas por time" span={7}>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={per} margin={{ left: -16 }}>
               <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -61,8 +61,8 @@ export default function Flow() {
               <YAxis stroke="var(--muted)" tickLine={false} axisLine={false} fontSize={12} />
               <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'var(--border)' }} />
               <Legend />
-              <Bar dataKey="Backlog" stackId="a" fill="#6b6b6b" />
-              <Bar dataKey="Em dev" stackId="a" fill={chartColors.lilac} />
+              <Bar dataKey="A fazer" stackId="a" fill="#6b6b6b" />
+              <Bar dataKey="Em desenvolvimento" stackId="a" fill={chartColors.lilac} />
               <Bar dataKey="Em teste" stackId="a" fill={chartColors.warn} />
               <Bar dataKey="Concluído" stackId="a" fill={chartColors.green} radius={[6, 6, 0, 0]} />
             </BarChart>

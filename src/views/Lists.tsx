@@ -24,11 +24,11 @@ function DrillBanner() {
   if (!drill) return null
   const parts = [
     drill.squad && (settings.squads[drill.squad] ?? drill.squad),
-    drill.keys?.length && `${drill.keys.length} itens do insight`,
+    drill.keys?.length && `${drill.keys.length} itens do alerta`,
   ].filter(Boolean)
   return (
     <div className="drill">
-      <span className="mono">Filtro do insight</span> {parts.join(' · ')}
+      <span className="mono">Filtro do alerta</span> {parts.join(' · ')}
       <button className="link mono" onClick={clearDrill}>limpar ✕</button>
     </div>
   )
@@ -65,7 +65,7 @@ export function Deliveries() {
             <input placeholder="Buscar chave ou título" value={q} onChange={e => setQ(e.target.value)} />
             <label className="check"><input type="checkbox" checked={onlyBugged} onChange={e => setOnlyBugged(e.target.checked)} /> com bugs</label>
             <Segmented value={stage} onChange={setStage} options={[
-              { id: 'all', label: 'Todas' }, { id: 'done', label: 'Concluídas' }, { id: 'test', label: 'Em teste' }, { id: 'dev', label: 'Em dev' }, { id: 'backlog', label: 'Backlog' },
+              { id: 'all', label: 'Todas' }, { id: 'done', label: 'Concluídas' }, { id: 'test', label: 'Em teste' }, { id: 'dev', label: 'Em desenvolvimento' }, { id: 'backlog', label: 'A fazer' },
             ]} />
           </div>
         }>

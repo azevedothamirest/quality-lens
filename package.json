@@ -27,5 +27,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "MIT",
+  "author": "Thamires Azevedo",
+  "description": "Painel de qualidade para times de QA"
 }

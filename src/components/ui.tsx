@@ -38,7 +38,7 @@ export function ScoreBadge({ score }: { score: number | null }) {
   return <span className={`badge bg-${b.tone}`} title={b.label}>{score ?? 'n/d'}</span>
 }
 
-const STAGE: Record<Stage, string> = { backlog: 'Backlog', dev: 'Em dev', test: 'Em teste', done: 'Concluído', cancelled: 'Cancelado' }
+const STAGE: Record<Stage, string> = { backlog: 'A fazer', dev: 'Em desenvolvimento', test: 'Em teste', done: 'Concluído', cancelled: 'Cancelado' }
 const PRIO: Record<Priority, string> = { highest: 'Crítica', high: 'Alta', medium: 'Média', low: 'Baixa', lowest: 'Mínima' }
 const KIND = { delivery: 'Entrega', internalBug: 'Bug interno', externalBug: 'Bug externo', ignored: '' }
 
@@ -52,7 +52,7 @@ export function IssueTable({ issues, showKind, empty = 'Nada por aqui.' }: { iss
       <table>
         <thead className="mono">
           <tr>
-            <th>Chave</th><th>Título</th><th>Squad</th>{showKind && <th>Tipo</th>}<th>Etapa</th><th>Prioridade</th><th>Origem</th><th>Mês</th>
+            <th>Chave</th><th>Título</th><th>Time</th>{showKind && <th>Tipo</th>}<th>Etapa</th><th>Prioridade</th><th>Origem</th><th>Mês</th>
           </tr>
         </thead>
         <tbody>
