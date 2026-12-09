@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Card, chartColors, InsightCard, Kpi, ScoreBadge, tooltipStyle } from '../components/ui'
+import { Card, chartColors, InsightList, Kpi, ScoreBadge, tooltipStyle } from '../components/ui'
 import { generateInsights } from '../core/insights'
 import { computeMetrics, fmtPct, orgScore, scoreBand, withinGoal } from '../core/metrics'
 import { monthLabel } from '../core/period'
@@ -34,7 +34,7 @@ export default function Overview() {
       return { month: monthLabel(mo), entregas: x.delivered, rejeicao: x.rejection === null ? null : +x.rejection.toFixed(1), externos: x.externalRate === null ? null : +x.externalRate.toFixed(1), score: x.score }
     })
   }, [scoped, period])
-  const top = useMemo(() => generateInsights(issues, squads, period.months, settings).slice(0, 3), [issues, squads, period, settings])
+  const top = useMemo(() => generateInsights(issues, squads, period.months, settings), [issues, squads, period, settings])
 
   const tone = (ok: boolean | null) => (ok === null ? 'na' : ok ? 'ok' : 'crit')
 
@@ -80,10 +80,8 @@ export default function Overview() {
           {m.smallSample && <p className="muted small">⚠ Amostra pequena (menos de 5 entregas): leia com cautela.</p>}
         </Card>
 
-        <Card title="Onde olhar primeiro" right={<button className="link mono" onClick={() => go('benchmark')}>Todos os alertas ↗</button>}>
-          <div className="insights">
-            {top.length ? top.map(i => <InsightCard key={i.rule + i.title} insight={i} />) : <p className="muted">Nada fora do esperado neste período.</p>}
-          </div>
+        <Card title="No radar agora" right={<button className="link mono" onClick={() => go('benchmark')}>Todos os alertas ↗</button>}>
+          {top.length ? <InsightList insights={top} /> : <p className="muted">Tudo tranquilo neste período.</p>}
         </Card>
       </div>
     </>

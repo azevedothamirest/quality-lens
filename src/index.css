@@ -87,7 +87,7 @@ select option, select optgroup { background: var(--bg); }
 
 /* grid e cards */
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; backdrop-filter: blur(12px); min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; min-width: 0; }
 .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; } .span-6 { grid-column: span 6; }
 .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
 @media (max-width: 960px) { .grid > * { grid-column: span 12 !important; } .grid > .span-3 { grid-column: span 6 !important; } }
@@ -212,3 +212,13 @@ footer a { color: var(--lilac); text-decoration: none; }
 .rules-summary div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px; font-size: 14px; }
 .rules-summary dd { margin: 0; font-weight: 600; }
 .ghost.small { padding: 6px 12px; font-size: 13px; }
+
+/* alertas em lista (visão geral) */
+.insight-list { list-style: none; margin: 0; padding: 0; }
+.insight-list li { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+.insight-list li:last-child { border-bottom: 0; }
+.insight-list .grow { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+.insight-list strong { font-size: 15px; font-weight: 500; }
+.insight-list .chip { font-size: 9px; padding: 2px 8px; white-space: nowrap; }
+.insight-list .link, .link-spacer { width: 44px; text-align: right; }
+@media (max-width: 640px) { .insight-list .chip { display: none; } }

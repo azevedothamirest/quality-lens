@@ -76,7 +76,7 @@ const rules: Rule[] = [
     if (st.len < 3) return []
     return [{
       rule: 'streak-rejection', tone: 'crit', scope: 'history', magnitude: st.len,
-      title: 'Rejeição acima da meta por meses seguidos',
+      title: 'Retrabalho acima da meta há vários meses',
       rows: [{ squad: c.name(s), value: `${st.len} meses`, note: `até ${monthLabel(st.end)}${st.ongoing ? ' · em curso' : ''}` }],
       action: 'Revise critérios de aceite e testes antes do QA. Se quase todos estouram, a meta pode estar desalinhada.',
       drill: { squad: s, kind: 'internalBug' },
@@ -88,7 +88,7 @@ const rules: Rule[] = [
     if (!crit.length) return []
     return [{
       rule: 'critical-bugs', tone: 'crit', scope: 'period', magnitude: crit.length,
-      title: 'Bugs críticos em produção',
+      title: 'Bug grave chegou ao cliente',
       rows: [{ squad: c.name(s), value: String(crit.length), note: crit.slice(0, 3).map(i => i.key).join(', ') }],
       action: 'Faça um pós-mortem curto e adicione um teste de regressão para cada um.',
       drill: { squad: s, kind: 'externalBug', months: c.months, keys: crit.map(i => i.key) },
@@ -101,7 +101,7 @@ const rules: Rule[] = [
     bugs.forEach(b => counts.set(b.epicKey!, [...(counts.get(b.epicKey!) ?? []), b]))
     return [...counts].filter(([, l]) => l.length >= 3 && l.length / bugs.length >= 0.3).map(([epic, l]) => ({
       rule: 'epic-hotspot', tone: 'crit' as Tone, scope: 'period' as Scope, magnitude: l.length,
-      title: `Épico ${epic} concentra ${p((l.length / bugs.length) * 100)} dos bugs`,
+      title: `O épico ${epic} reúne ${p((l.length / bugs.length) * 100)} dos bugs`,
       rows: [{ squad: c.name(l[0].squad), value: `${l.length} bugs`, note: epic }],
       action: 'Vale um olhar de arquitetura/refino nesse épico antes das próximas entregas.',
       drill: { keys: l.map(i => i.key) },
@@ -114,7 +114,7 @@ const rules: Rule[] = [
     const oldest = Math.max(...stuck.map(i => daysBetween(i.testSince!, c.now)))
     return [{
       rule: 'test-aging', tone: 'crit', scope: 'now', magnitude: oldest,
-      title: `Entregas paradas em teste há mais de ${c.settings.goals.agingDays} dias`,
+      title: `Entregas esperando teste há mais de ${c.settings.goals.agingDays} dias`,
       rows: [{ squad: c.name(s), value: `${stuck.length}`, note: `mais antiga: ${Math.round(oldest)} dias` }],
       action: 'Fila de teste travada: verifique ambiente, massa de dados ou dependência de outro time.',
       drill: { squad: s, kind: 'delivery', keys: stuck.map(i => i.key) },
@@ -134,7 +134,7 @@ const rules: Rule[] = [
       const rel = before.externalRate! >= 10 ? ` (${delta > 0 ? '+' : ''}${Math.round((delta / before.externalRate!) * 100)}%)` : ''
       return [{
         rule: 'bug-variation', tone: delta > 0 ? 'warn' : 'ok', scope: 'period', magnitude: Math.abs(delta),
-        title: delta > 0 ? 'Taxa de bugs externos subiu vs mês anterior' : 'Taxa de bugs externos caiu vs mês anterior',
+        title: delta > 0 ? 'Mais bugs escapando que no mês passado' : 'Menos bugs escapando que no mês passado',
         rows: [{ squad: c.name(s), value: `${delta > 0 ? '+' : ''}${delta.toFixed(1)} p.p.${rel}`, note: `${p(before.externalRate!, 1)} → ${p(now.externalRate!, 1)}` }],
         drill: { squad: s, kind: 'externalBug', months: c.months },
       }]
@@ -151,7 +151,7 @@ const rules: Rule[] = [
     if (Math.abs(slope) < 0.5) return []
     return [{
       rule: 'year-trend', tone: slope > 0 ? 'warn' : 'ok', scope: 'period', magnitude: Math.abs(slope),
-      title: slope > 0 ? 'Bugs externos em tendência de alta' : 'Bugs externos em tendência de queda',
+      title: slope > 0 ? 'Bugs em produção crescendo mês a mês' : 'Bugs em produção caindo mês a mês',
       rows: [{ squad: 'Organização', value: `${slope > 0 ? '+' : ''}${slope.toFixed(1)} p.p./mês` }],
     }]
   },
@@ -162,7 +162,7 @@ const rules: Rule[] = [
     if (med === null || ms.length < 3) return []
     return ms.filter(x => x.m.rejection! >= med * 2 && x.m.rejection! - med >= 10).map(x => ({
       rule: 'above-median', tone: 'warn' as Tone, scope: 'period' as Scope, magnitude: x.m.rejection! - med,
-      title: 'Rejeição bem acima da mediana da organização',
+      title: 'Retrabalho muito acima dos outros times',
       rows: [{ squad: c.name(x.s), value: p(x.m.rejection!), note: `mediana ${p(med)}` }],
       drill: { squad: x.s, kind: 'internalBug' as const, months: c.months },
     }))
@@ -176,7 +176,7 @@ const rules: Rule[] = [
       const share = n / bugs.length
       return share >= 0.4 ? [{
         rule: 'bug-concentration', tone: 'warn' as Tone, scope: 'period' as Scope, magnitude: share,
-        title: `${c.name(s)} concentra ${p(share * 100)} dos bugs`,
+        title: `${c.name(s)} recebe ${p(share * 100)} dos bugs`,
         rows: [{ squad: c.name(s), value: `${n} de ${bugs.length}` }],
         action: 'Compare com o volume de entregas: se for proporcional, é carga; se não, é processo.',
         drill: { squad: s, months: c.months },
@@ -190,7 +190,7 @@ const rules: Rule[] = [
     if (bugs.length < 5 || orphans.length / bugs.length < 0.3) return []
     return [{
       rule: 'untracked', tone: 'warn', scope: 'period', magnitude: orphans.length / bugs.length,
-      title: `${p((orphans.length / bugs.length) * 100)} dos bugs sem item de origem`,
+      title: `${p((orphans.length / bugs.length) * 100)} dos bugs sem origem registrada`,
       rows: [{ squad: 'Organização', value: `${orphans.length} de ${bugs.length}` }],
       action: 'Preencha o item pai ou o épico nos bugs: sem isso não dá para saber de onde vêm.',
       drill: { keys: orphans.map(b => b.key) },
@@ -203,7 +203,7 @@ const rules: Rule[] = [
     const avg = ms.reduce((a, x) => a + x.m.firstPass!, 0) / ms.length
     return ms.filter(x => avg - x.m.firstPass! >= 15).map(x => ({
       rule: 'first-pass', tone: 'warn' as Tone, scope: 'period' as Scope, magnitude: avg - x.m.firstPass!,
-      title: '1º ciclo de QA abaixo da média',
+      title: 'Entregas voltando do teste mais que a média',
       rows: [{ squad: c.name(x.s), value: p(x.m.firstPass!), note: `média ${p(avg)}` }],
       action: 'Entregas voltando do QA: experimente uma demonstração rápida do dev para o QA antes de mover para teste.',
       drill: { squad: x.s, kind: 'internalBug' as const, months: c.months },
@@ -220,7 +220,7 @@ const rules: Rule[] = [
       if (prev.length < 2 || cur.score <= Math.max(...prev)) return []
       return [{
         rule: 'best-score', tone: 'ok', scope: 'window', magnitude: cur.score,
-        title: 'Melhor nota dos últimos 6 meses',
+        title: 'Nota mais alta do semestre',
         rows: [{ squad: c.name(s), value: String(cur.score), note: `anterior máx. ${Math.max(...prev)}` }],
       }]
     })
@@ -231,7 +231,7 @@ const rules: Rule[] = [
     if (st.len < 3 || !st.ongoing) return []
     return [{
       rule: 'goal-streak', tone: 'ok', scope: 'window', magnitude: st.len,
-      title: 'Meta de bugs externos cumprida em sequência',
+      title: 'Meta de bugs em produção batida em sequência',
       rows: [{ squad: c.name(s), value: `${st.len} meses`, note: `até ${monthLabel(st.end)}` }],
     }]
   }),
@@ -241,7 +241,7 @@ const rules: Rule[] = [
     if (m.delivered < SMALL_SAMPLE || m.criticalExternal > 0) return []
     return [{
       rule: 'zero-critical', tone: 'ok', scope: 'period', magnitude: m.delivered,
-      title: 'Nenhum bug crítico em produção',
+      title: 'Nenhum bug grave em produção',
       rows: [{ squad: c.name(s), value: `${m.delivered} entregas` }],
     }]
   }),

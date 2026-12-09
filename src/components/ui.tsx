@@ -102,6 +102,32 @@ export function InsightCard({ insight }: { insight: Insight }) {
   )
 }
 
+/** Versão compacta: uma linha por alerta, para a visão geral. */
+export function InsightList({ insights }: { insights: Insight[] }) {
+  const { go } = useStore()
+  const { items, pager } = usePaged(insights, 5)
+  return (
+    <>
+      <ul className="insight-list">
+        {items.map(i => (
+          <li key={i.rule + i.title}>
+            <span className={`ic ic-${i.tone}`}>{ICON[i.tone]}</span>
+            <div className="grow">
+              <strong>{i.title}</strong>
+              <span className="muted small">{i.rows.map(r => `${r.squad} ${r.value}`).join(' · ')}</span>
+            </div>
+            <span className="chip mono">{SCOPE_LABEL[i.scope]}</span>
+            {i.drill
+              ? <button className="link mono" onClick={() => go(i.drill?.kind === 'delivery' ? 'deliveries' : 'bugs', i.drill)}>ver ↗</button>
+              : <span className="link-spacer" />}
+          </li>
+        ))}
+      </ul>
+      {pager}
+    </>
+  )
+}
+
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <div className="segmented" role="tablist">
