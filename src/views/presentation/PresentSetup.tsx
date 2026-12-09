@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Modal } from '../../components'
+import { Modal, PeriodPicker } from '../../components'
 import { useStore } from '../../state'
 import { loadSavedConfig, saveConfig, SLIDES, toggle, type PresentConfig } from './config'
 
 /** Popup para escolher o que apresentar. Lembra a última escolha de título, slides e tempo. */
 export function PresentSetup({ onStart, onClose }: { onStart: (c: PresentConfig) => void; onClose: () => void }) {
-  const { periodGroups, period, squads, allSquads, settings } = useStore()
+  const { months, period, squads, allSquads, settings } = useStore()
   const [c, setC] = useState<PresentConfig>(() => {
     const saved = loadSavedConfig()
     return {
@@ -36,16 +36,10 @@ export function PresentSetup({ onStart, onClose }: { onStart: (c: PresentConfig)
             <span className="mono">Título da capa</span>
             <input value={c.title} maxLength={60} onChange={e => setC({ ...c, title: e.target.value })} />
           </label>
-          <label className="field">
+          <div className="field">
             <span className="mono">Período</span>
-            <select value={c.periodId} onChange={e => setC({ ...c, periodId: e.target.value })}>
-              {periodGroups.map(g => (
-                <optgroup key={g.year} label={g.year}>
-                  {g.options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </label>
+            <PeriodPicker value={c.periodId} months={months} onChange={periodId => setC({ ...c, periodId })} />
+          </div>
           <div className="field">
             <span className="mono">Times · nenhum marcado = todos</span>
             <div className="check-list">

@@ -3,21 +3,12 @@ import { CartesianGrid, Legend, Line, LineChart, XAxis, YAxis } from 'recharts'
 import { chartColors, IssueTable, ScoreBadge } from '../../components'
 import { generateInsights } from '../../core/insights'
 import { computeMetrics, fmtPct, orgScore, scoreBand, withinGoal, type Metrics } from '../../core/metrics'
-import { currentMonth, monthOf, parsePeriod, type Period } from '../../core/period'
+import { currentMonth, monthOf, parsePeriod, periodIdFor, type Period, type PeriodKind } from '../../core/period'
 import { useStore } from '../../state'
 import { goalsFor } from '../../core/classify'
 import { usePaged } from '../../hooks/usePaged'
 
-type Kind = 'month' | 'quarter' | 'half' | 'year'
-
-function periodIdFor(kind: Kind, ref: string): string {
-  const y = ref.slice(0, 4)
-  const m = Number(ref.slice(5, 7) || 12)
-  if (kind === 'month') return ref.length === 7 ? ref : `${y}-12`
-  if (kind === 'quarter') return `${y}-Q${Math.ceil(m / 3)}`
-  if (kind === 'half') return `${y}-H${m <= 6 ? 1 : 2}`
-  return y
-}
+type Kind = PeriodKind
 
 const COMPARE: Record<Kind, number> = { month: 3, quarter: 2, half: 2, year: 0 }
 

@@ -48,3 +48,9 @@ select option, select optgroup { background: var(--bg); }
 .stats { margin: 0; display: grid; gap: 14px; }
 .stats div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 .stats dt { color: var(--muted); } .stats dd { margin: 0; font-size: 22px; font-weight: 700; }
+
+/* seletor de período */
+.period-picker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.period-step { display: flex; align-items: center; gap: 4px; }
+.period-step select { min-width: 110px; }
+.period-step .ghost { padding: 6px 10px; }

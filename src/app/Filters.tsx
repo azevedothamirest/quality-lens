@@ -1,9 +1,10 @@
+import { PeriodPicker } from '../components'
 import { useStore } from '../state'
 import { CopyLink } from './CopyLink'
 
 /** Período e times. "Todas" limpa a seleção; clicar num time com todos ativos isola esse time. */
 export function Filters() {
-  const { periodGroups, period, setPeriodId, allSquads, squads, setSquads, settings, data } = useStore()
+  const { months, period, setPeriodId, allSquads, squads, setSquads, settings, data } = useStore()
   const all = squads.length === allSquads.length
   const toggle = (s: string) => {
     if (all) return setSquads([s])
@@ -11,13 +12,7 @@ export function Filters() {
   }
   return (
     <div className="filters no-print">
-      <select value={period.id} onChange={e => setPeriodId(e.target.value)} aria-label="Período">
-        {periodGroups.map(g => (
-          <optgroup key={g.year} label={g.year}>
-            {g.options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
-          </optgroup>
-        ))}
-      </select>
+      <PeriodPicker value={period.id} months={months} onChange={setPeriodId} />
       <div className="chips">
         <button className={all ? 'chip on' : 'chip'} onClick={() => setSquads([])}>Todas</button>
         {allSquads.map(s => (

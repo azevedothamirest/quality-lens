@@ -1,7 +1,7 @@
 import { createContext } from 'react'
 import type { Drill } from '../core/insights'
-import type { Period, PeriodGroup } from '../core/period'
-import type { Issue, RawIssue, Settings, Source } from '../core/types'
+import type { Period } from '../core/period'
+import type { Issue, MonthKey, RawIssue, Settings, Source } from '../core/types'
 import type { StoredData } from './storage'
 import type { View } from './url'
 
@@ -19,7 +19,8 @@ export interface Store {
   setSquads: (s: string[]) => void
   period: Period
   setPeriodId: (id: string) => void
-  periodGroups: PeriodGroup[]
+  /** Meses que têm algum item, em ordem crescente. */
+  months: MonthKey[]
   view: View
   go: (v: View, drill?: Drill) => void
   /** Abre a lista certa (entregas ou ocorrências) já filtrada pelo alerta. */

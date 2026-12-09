@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { classify } from '../core/classify'
 import { demoIssues } from '../core/demo'
 import type { Drill } from '../core/insights'
-import { currentMonth, monthOf, parsePeriod, periodOptions } from '../core/period'
+import { currentMonth, kindOf, monthOf, parsePeriod, periodsOfKind } from '../core/period'
 import type { Settings } from '../core/types'
 import { StoreContext, type Store } from './context'
 import { load, loadSettings, save, STORAGE_KEYS, type StoredData } from './storage'
@@ -21,10 +21,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const issues = useMemo(() => data.raw.map(r => classify(r, settings)).filter(i => i.kind !== 'ignored'), [data, settings])
   const allSquads = useMemo(() => [...new Set(issues.map(i => i.squad))].sort(), [issues])
-  const periodGroups = useMemo(() => periodOptions([...new Set(issues.map(monthOf))].sort()), [issues])
+  const months = useMemo(() => [...new Set(issues.map(monthOf))].sort(), [issues])
 
   // Período que não existe nos dados cai no ano mais recente; time que sumiu sai do filtro.
-  const periodId = periodGroups.some(g => g.options.some(o => o.id === periodChoice)) || !periodGroups.length ? periodChoice : periodGroups[0].year
+  const known = periodsOfKind(kindOf(periodChoice), months).some(p => p.id === periodChoice)
+  const periodId = known || !months.length ? periodChoice : months.at(-1)!.slice(0, 4)
   const squads = squadChoice.length ? squadChoice.filter(s => allSquads.includes(s)) : allSquads
 
   useEffect(() => save(STORAGE_KEYS.data, data), [data])
@@ -72,7 +73,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSquads,
     period: parsePeriod(periodId),
     setPeriodId,
-    periodGroups,
+    months,
     view,
     go,
     openDrill: d => go(d.kind === 'delivery' ? 'deliveries' : 'bugs', d),

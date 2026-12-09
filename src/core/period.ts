@@ -68,27 +68,37 @@ function shiftId(id: string, by: number): string {
   return `${Math.floor(idx / per)}-${m[1]}${(idx % per) + 1}`
 }
 
-/** Opções do seletor de período, agrupadas por ano, do mais recente ao mais antigo. */
-export interface PeriodGroup {
-  year: string
-  options: { id: string; label: string }[]
+/** Tamanho do período. */
+export type PeriodKind = 'month' | 'quarter' | 'half' | 'year'
+
+export const PERIOD_KINDS: { id: PeriodKind; label: string }[] = [
+  { id: 'month', label: 'Mês' },
+  { id: 'quarter', label: 'Trimestre' },
+  { id: 'half', label: 'Semestre' },
+  { id: 'year', label: 'Ano' },
+]
+
+export function kindOf(id: string): PeriodKind {
+  if (/-Q\d$/.test(id)) return 'quarter'
+  if (/-H\d$/.test(id)) return 'half'
+  if (/^\d{4}-\d{2}$/.test(id)) return 'month'
+  return 'year'
 }
 
-export function periodOptions(months: MonthKey[]): PeriodGroup[] {
-  const years = [...new Set(months.map(m => m.slice(0, 4)))].sort().reverse()
-  return years.map(y => {
-    const ms = months.filter(m => m.startsWith(y)).sort().reverse()
-    const qs = [...new Set(ms.map(m => Math.ceil(Number(m.slice(5)) / 3)))].sort().reverse()
-    return {
-      year: y,
-      options: [
-        { id: y, label: `${y} · ano todo` },
-        ...[...new Set(ms.map(m => (Number(m.slice(5)) <= 6 ? 1 : 2)))].sort().reverse().map(h => ({ id: `${y}-H${h}`, label: `${h}º semestre` })),
-        ...qs.map(q => ({ id: `${y}-Q${q}`, label: `${q}º trimestre` })),
-        ...ms.map(m => ({ id: m, label: monthLabel(m) })),
-      ],
-    }
-  })
+/** O período do tipo pedido que contém o mês (ou o fim do ano, se vier só o ano). */
+export function periodIdFor(kind: PeriodKind, ref: string): string {
+  const y = ref.slice(0, 4)
+  const m = Number(ref.slice(5, 7) || 12)
+  if (kind === 'month') return `${y}-${String(m).padStart(2, '0')}`
+  if (kind === 'quarter') return `${y}-Q${Math.ceil(m / 3)}`
+  if (kind === 'half') return `${y}-H${m <= 6 ? 1 : 2}`
+  return y
+}
+
+/** Períodos de um tipo que têm dados, do mais recente ao mais antigo. */
+export function periodsOfKind(kind: PeriodKind, months: MonthKey[]): Period[] {
+  const ids = [...new Set(months.map(m => periodIdFor(kind, m)))].sort().reverse()
+  return ids.map(parsePeriod)
 }
 
 export const daysBetween = (a: string, b: string) => (new Date(b).getTime() - new Date(a).getTime()) / 86_400_000

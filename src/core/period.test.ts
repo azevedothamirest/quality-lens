@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, monthOf, parsePeriod, periodOptions } from './period'
+import { addMonths, kindOf, monthOf, parsePeriod, periodIdFor, periodsOfKind } from './period'
 import { make } from './testing'
 
 describe('período', () => {
@@ -18,9 +18,17 @@ describe('período', () => {
     expect(parsePeriod('2026-01').previous(1)[0].id).toBe('2025-12')
     expect(addMonths('2026-12', 1)).toBe('2027-01')
   })
-  it('gera opções agrupadas por ano, mais recente primeiro', () => {
-    const o = periodOptions(['2025-11', '2026-02'])
-    expect(o.map(g => g.year)).toEqual(['2026', '2025'])
-    expect(o[0].options[0].id).toBe('2026')
+  it('lista períodos de cada tipo que têm dados, do mais recente ao mais antigo', () => {
+    const months = ['2025-11', '2026-02', '2026-07']
+    expect(periodsOfKind('month', months).map(p => p.id)).toEqual(['2026-07', '2026-02', '2025-11'])
+    expect(periodsOfKind('quarter', months).map(p => p.id)).toEqual(['2026-Q3', '2026-Q1', '2025-Q4'])
+    expect(periodsOfKind('half', months).map(p => p.id)).toEqual(['2026-H2', '2026-H1', '2025-H2'])
+    expect(periodsOfKind('year', months).map(p => p.label)).toEqual(['2026', '2025'])
+  })
+  it('troca o tipo mantendo o mesmo momento', () => {
+    expect(kindOf('2026-Q4')).toBe('quarter')
+    expect(periodIdFor('quarter', '2026-11')).toBe('2026-Q4')
+    expect(periodIdFor('month', '2026')).toBe('2026-12')
+    expect(periodIdFor('half', '2026-03')).toBe('2026-H1')
   })
 })
