@@ -68,8 +68,13 @@ function shiftId(id: string, by: number): string {
   return `${Math.floor(idx / per)}-${m[1]}${(idx % per) + 1}`
 }
 
-/** Opções do filtro, agrupadas por ano, do mais recente ao mais antigo. */
-export function periodOptions(months: MonthKey[]): { year: string; options: { id: string; label: string }[] }[] {
+/** Opções do seletor de período, agrupadas por ano, do mais recente ao mais antigo. */
+export interface PeriodGroup {
+  year: string
+  options: { id: string; label: string }[]
+}
+
+export function periodOptions(months: MonthKey[]): PeriodGroup[] {
   const years = [...new Set(months.map(m => m.slice(0, 4)))].sort().reverse()
   return years.map(y => {
     const ms = months.filter(m => m.startsWith(y)).sort().reverse()
@@ -87,3 +92,6 @@ export function periodOptions(months: MonthKey[]): { year: string; options: { id
 }
 
 export const daysBetween = (a: string, b: string) => (new Date(b).getTime() - new Date(a).getTime()) / 86_400_000
+
+/** Mês corrente (AAAA-MM). */
+export const currentMonth = (): MonthKey => new Date().toISOString().slice(0, 7)

@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { classify, defaultSettings, goalsFor } from './classify'
-import { parseCsv } from './csv'
 import { fixByPriority, fixDays, fmtDays, heatmap, stats, testShare } from './timing'
-import type { RawIssue } from './types'
-
-const S = defaultSettings
-const make = (list: (Partial<RawIssue> & { key: string })[]) =>
-  list.map(r => classify({ type: 'Bug', title: 't', status: 'Done', priority: 'Medium', created: '2026-05-01T00:00:00Z', resolved: '2026-05-05T00:00:00Z', ...r }, S))
+import { BUG, make } from './testing'
 
 describe('tempo de correção', () => {
   it('conta dias da abertura à resolução, só de bugs resolvidos no período', () => {
-    const is = make([
+    const is = make(BUG, [
       { key: 'A-1' },
       { key: 'A-2', priority: 'Highest', resolved: '2026-05-02T00:00:00Z' },
       { key: 'A-3', status: 'Em Desenvolvimento', resolved: undefined },
@@ -37,15 +31,15 @@ describe('tempo de correção', () => {
 
 describe('tempo em teste', () => {
   it('calcula a parte do ciclo gasta em teste', () => {
-    const is = make([{ key: 'A-1', type: 'Story', created: '2026-05-01T00:00:00Z', resolved: '2026-05-11T00:00:00Z', testDays: 4 }])
+    const is = make(BUG, [{ key: 'A-1', type: 'Story', created: '2026-05-01T00:00:00Z', resolved: '2026-05-11T00:00:00Z', testDays: 4 }])
     expect(testShare(is, ['2026-05'])).toBe(40)
-    expect(testShare(make([{ key: 'A-2', type: 'Story' }]), ['2026-05'])).toBeNull()
+    expect(testShare(make(BUG, [{ key: 'A-2', type: 'Story' }]), ['2026-05'])).toBeNull()
   })
 })
 
 describe('mapa de calor', () => {
   it('agrupa bugs por componente e por épico, mais afetados primeiro', () => {
-    const is = make([
+    const is = make(BUG, [
       { key: 'A-1', components: ['Busca'], epicKey: 'A-9' },
       { key: 'A-2', components: ['Busca', 'Perfil'] },
       { key: 'A-3' },
@@ -53,22 +47,5 @@ describe('mapa de calor', () => {
     const byComp = heatmap(is, ['2026-05'], 'component')
     expect(byComp.rows.map(r => [r.group, r.total])).toEqual([['Busca', 2], ['Perfil', 1], ['Sem componente', 1]])
     expect(heatmap(is, ['2026-05'], 'epic').rows[0]).toMatchObject({ group: 'Sem épico', total: 2 })
-  })
-})
-
-describe('metas por time', () => {
-  it('usa a meta do time por cima da geral e ignora campos vazios', () => {
-    const s = { ...S, teamGoals: { GIR: { rejection: 35 } } }
-    expect(goalsFor(s, 'GIR')).toEqual({ ...S.goals, rejection: 35 })
-    expect(goalsFor(s, 'LAV')).toEqual(S.goals)
-    expect(goalsFor(s)).toEqual(S.goals)
-  })
-})
-
-describe('CSV com componentes e dias em teste', () => {
-  it('lê colunas novas', () => {
-    const r = parseCsv('Issue key,Issue Type,Status,Created,Component/s,Component/s,Dias em teste\nGIR-1,Story,Done,2026-05-01,Busca,Perfil,"2,5"')
-    expect(r.issues[0].components).toEqual(['Busca', 'Perfil'])
-    expect(r.issues[0].testDays).toBe(2.5)
   })
 })

@@ -77,3 +77,6 @@ export interface Settings {
 
 /** Mês no formato YYYY-MM. */
 export type MonthKey = string
+
+/** De onde vieram os dados carregados. */
+export type Source = 'demo' | 'csv' | 'jira' | 'trello' | 'azure'

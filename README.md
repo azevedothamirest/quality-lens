@@ -40,6 +40,7 @@ Abra http://localhost:5173. O app abre com dados de demonstração (times fictí
 
 ```bash
 npm test        # testes das regras de negócio (Vitest)
+npm run check   # lint + tipos + testes (o mesmo que roda no GitHub)
 npm run build   # build de produção em dist/
 ```
 
@@ -59,9 +60,22 @@ As credenciais ficam só na sua máquina: o navegador nunca vê os tokens. Os tr
 
 Fórmulas e regras estão em [docs/metricas.md](docs/metricas.md).
 
+## Como o código está organizado
+
+```
+src/core/        regras de negócio puras, cada uma com seus testes
+src/state/       dados, ajustes, filtros e URL
+src/components/  peças visuais compartilhadas
+src/views/       uma pasta por tela
+src/app/         casca do app (topo, filtros, rodapé)
+scripts/         conectores do Jira, Trello e Azure DevOps
+```
+
+Detalhes e convenções em [docs/arquitetura.md](docs/arquitetura.md).
+
 ## Stack
 
-React 19 · TypeScript · Vite · Recharts · PapaParse · Vitest
+React 19 · TypeScript · Vite · Recharts · PapaParse · Vitest · oxlint
 
 ## Licença
 

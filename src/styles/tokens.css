@@ -1,0 +1,31 @@
+/* Cores da marca qa.thami e tema claro. Todo o resto usa estas variáveis. */
+:root {
+  --bg: #0a0a0a;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-2: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.09);
+  --fg: #ededed;
+  --muted: #9b9b9b;
+  --lilac: #a78bfa;
+  --green: #22d760;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --glow-lilac: rgba(167, 139, 250, 0.18);
+  --glow-green: rgba(34, 215, 96, 0.12);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --bg: #ededed;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-2: rgba(255, 255, 255, 0.95);
+  --border: rgba(0, 0, 0, 0.09);
+  --fg: #0a0a0a;
+  --muted: #555;
+  --lilac: #7c5ce0;
+  --green: #12a548;
+  --warn: #b7791f;
+  --danger: #d23c3c;
+  --glow-lilac: rgba(167, 139, 250, 0.28);
+  --glow-green: rgba(34, 215, 96, 0.16);
+  color-scheme: light;
+}
