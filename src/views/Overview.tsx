@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
-import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card, chartColors, InsightList, Kpi, ScoreBadge, tooltipStyle } from '../components/ui'
 import { generateInsights } from '../core/insights'
 import { computeMetrics, fmtPct, orgScore, scoreBand, withinGoal } from '../core/metrics'
 import { monthLabel } from '../core/period'
 import { useScoped, useStore } from '../store'
+import { goalsFor } from '../core/classify'
 
 function Delta({ now, before, invert, unit = 'p.p.' }: { now: number | null; before: number | null; invert?: boolean; unit?: string }) {
   if (now === null || before === null) return <span className="muted">sem base anterior</span>
@@ -17,7 +18,7 @@ function Delta({ now, before, invert, unit = 'p.p.' }: { now: number | null; bef
 export default function Overview() {
   const { period, settings, squads, issues, go } = useStore()
   const scoped = useScoped()
-  const g = settings.goals
+  const g = goalsFor(settings, squads.length === 1 ? squads[0] : undefined)
 
   const m = useMemo(() => computeMetrics(scoped, period.months), [scoped, period])
   const prev = useMemo(() => computeMetrics(scoped, period.previous(1)[0].months), [scoped, period])
@@ -34,6 +35,10 @@ export default function Overview() {
       return { month: monthLabel(mo), entregas: x.delivered, rejeicao: x.rejection === null ? null : +x.rejection.toFixed(1), externos: x.externalRate === null ? null : +x.externalRate.toFixed(1), score: x.score }
     })
   }, [scoped, period])
+  const marks = useMemo(() => {
+    const shown = new Set(trend.map(t => t.month))
+    return settings.milestones.filter(m => shown.has(monthLabel(m.month)))
+  }, [trend, settings.milestones])
   const top = useMemo(() => generateInsights(issues, squads, period.months, settings), [issues, squads, period, settings])
 
   const tone = (ok: boolean | null) => (ok === null ? 'na' : ok ? 'ok' : 'crit')
@@ -53,7 +58,7 @@ export default function Overview() {
         <Kpi label="Nota da organização" value={org.weighted ?? 'n/d'} tone={scoreBand(org.weighted).tone}
           sub={<>{scoreBand(org.weighted).label} · média simples {org.simple ?? 'n/d'}{org.divergent && <span className="down"> · ⚠ divergência</span>}</>} />
 
-        <Card title="Últimos 12 meses" span={8}>
+        <Card title="Últimos 12 meses" span={8} right={marks.length ? <span className="mono muted small">{marks.length} marco{marks.length > 1 ? 's' : ''}</span> : <button className="link mono" onClick={() => go('settings')}>+ anotar marco</button>}>
           <ResponsiveContainer width="100%" height={300}>
             <ComposedChart data={trend} margin={{ left: -16, right: 0 }}>
               <CartesianGrid stroke="var(--border)" vertical={false} />
@@ -64,6 +69,10 @@ export default function Overview() {
               <Legend />
               <Bar yAxisId="l" dataKey="entregas" name="Entregas" fill={chartColors.lilac} fillOpacity={0.35} radius={[6, 6, 0, 0]} />
               <Line yAxisId="r" dataKey="rejeicao" name="% Rejeição" stroke={chartColors.lilac} strokeWidth={2} dot={false} connectNulls />
+              {marks.map(m => (
+                <ReferenceLine key={m.id} yAxisId="l" x={monthLabel(m.month)} stroke={chartColors.warn} strokeDasharray="4 4"
+                  label={{ value: m.label, position: 'insideTopLeft', fill: 'var(--fg)', fontSize: 11 }} />
+              ))}
               <Line yAxisId="r" dataKey="externos" name="% Bugs externos" stroke={chartColors.green} strokeWidth={2} dot={false} connectNulls />
             </ComposedChart>
           </ResponsiveContainer>

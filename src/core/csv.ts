@@ -17,6 +17,8 @@ const COLUMNS: Record<keyof Omit<RawIssue, 'labels'> | 'labels', string[]> = {
   epicKey: ['epic link', 'custom field (epic link)', 'épico', 'epico', 'link do épico'],
   labels: ['labels', 'rótulos', 'rotulos', 'etiquetas'],
   testSince: ['test since', 'em teste desde'],
+  components: ['component/s', 'components', 'component', 'componente', 'componentes'],
+  testDays: ['dias em teste', 'tempo em teste', 'test days', 'time in test'],
 }
 
 export interface CsvResult {
@@ -47,6 +49,11 @@ export function parseDate(v: string | undefined): string | undefined {
   const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)
   if (br) return new Date(Date.UTC(Number(br[3]), Number(br[2]) - 1, Number(br[1]), 12)).toISOString()
   return Number.isNaN(iso) ? undefined : new Date(iso).toISOString()
+}
+
+const toNumber = (v?: string) => {
+  const n = Number(v?.replace(',', '.'))
+  return v && Number.isFinite(n) ? n : undefined
 }
 
 export function parseCsv(text: string): CsvResult {
@@ -81,6 +88,8 @@ export function parseCsv(text: string): CsvResult {
       epicKey: get(row, 'epicKey'),
       labels: idx('labels').map(i => row[i]?.trim()).filter(Boolean),
       testSince: parseDate(get(row, 'testSince')),
+      components: idx('components').map(i => row[i]?.trim()).filter(Boolean),
+      testDays: toNumber(get(row, 'testDays')),
     })
   })
   return { issues, errors, missing: [] }

@@ -5,6 +5,7 @@ import { generateInsights } from '../core/insights'
 import { computeMetrics, fmtPct, orgScore, scoreBand, withinGoal, type Metrics } from '../core/metrics'
 import { monthOf, parsePeriod, type Period } from '../core/period'
 import { useStore } from '../store'
+import { goalsFor } from '../core/classify'
 import { usePaged } from '../components/pager'
 
 type Kind = 'month' | 'quarter' | 'half' | 'year'
@@ -22,12 +23,12 @@ const COMPARE: Record<Kind, number> = { month: 3, quarter: 2, half: 2, year: 0 }
 
 export default function Report() {
   const { issues, allSquads, settings, period: current } = useStore()
-  const g = settings.goals
   const latest = useMemo(() => issues.map(monthOf).sort().at(-1) ?? new Date().toISOString().slice(0, 7), [issues])
   const [kind, setKind] = useState<Kind>('month')
   const [ref, setRef] = useState(current.months.length === 1 ? current.months[0] : latest)
   const [sel, setSel] = useState<string[]>([])
   const squads = sel.length ? sel : allSquads
+  const g = goalsFor(settings, squads.length === 1 ? squads[0] : undefined)
   const name = (s: string) => settings.squads[s] ?? s
 
   const period: Period = parsePeriod(periodIdFor(kind, ref))
@@ -46,12 +47,12 @@ export default function Report() {
   const histPage = usePaged(history)
   const perPage = usePaged(per)
   const goalCls = (ok: boolean | null) => (ok === null ? '' : ok ? 'up' : 'down')
-  const MetricRow = ({ label, mm }: { label: string; mm: Metrics }) => (
+  const MetricRow = ({ label, mm, gg = g }: { label: string; mm: Metrics; gg?: typeof g }) => (
     <tr>
       <td><strong>{label}</strong></td><td>{mm.delivered}</td>
-      <td>{mm.internalBugs}</td><td className={goalCls(withinGoal.rejection(mm, g))}>{fmtPct(mm.rejection)}</td>
-      <td>{mm.externalBugs}</td><td className={goalCls(withinGoal.external(mm, g))}>{fmtPct(mm.externalRate)}</td>
-      <td className={goalCls(withinGoal.firstPass(mm, g))}>{fmtPct(mm.firstPass)}</td><td><ScoreBadge score={mm.score} /></td>
+      <td>{mm.internalBugs}</td><td className={goalCls(withinGoal.rejection(mm, gg))}>{fmtPct(mm.rejection)}</td>
+      <td>{mm.externalBugs}</td><td className={goalCls(withinGoal.external(mm, gg))}>{fmtPct(mm.externalRate)}</td>
+      <td className={goalCls(withinGoal.firstPass(mm, gg))}>{fmtPct(mm.firstPass)}</td><td><ScoreBadge score={mm.score} /></td>
     </tr>
   )
 
@@ -134,7 +135,7 @@ export default function Report() {
             <h2 className="mono page-break">Comparativo entre times</h2>
             <table>
               <thead className="mono"><tr><th>Time</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Nota</th></tr></thead>
-              <tbody>{perPage.items.map(x => <MetricRow key={x.s} label={name(x.s)} mm={x.m} />)}</tbody>
+              <tbody>{perPage.items.map(x => <MetricRow key={x.s} label={name(x.s)} mm={x.m} gg={goalsFor(settings, x.s)} />)}</tbody>
             </table>
             {perPage.pager}
           </>

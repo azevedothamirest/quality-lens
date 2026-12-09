@@ -21,7 +21,9 @@ const BUGS = [
   'Duplicidade no envio', 'Filtro ignora acentos', 'Tela quebra em celular pequeno', 'Sessão expira cedo', 'Imagem não carrega no Safari',
 ]
 
-interface Profile { prefix: string; perMonth: number; internal: number; external: number; drift: number }
+const COMPONENTS = ['Cadastro', 'Busca', 'Notificações', 'Perfil', 'Painel', 'Integrações']
+
+interface Profile { prefix: string; perMonth: number; internal: number; external: number; drift: number; testDays: number }
 
 /**
  * Gera 14 meses de dados fictícios para 3 squads com perfis diferentes:
@@ -31,9 +33,9 @@ export function demoIssues(today = new Date()): RawIssue[] {
   const r = rng(42)
   const pick = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)]
   const profiles: Profile[] = [
-    { prefix: 'GIR', perMonth: 14, internal: 0.15, external: 0.06, drift: 0 },
-    { prefix: 'ORQ', perMonth: 9, internal: 0.45, external: 0.18, drift: -0.025 },
-    { prefix: 'LAV', perMonth: 6, internal: 0.12, external: 0.05, drift: 0.02 },
+    { prefix: 'GIR', perMonth: 14, internal: 0.15, external: 0.06, drift: 0, testDays: 2 },
+    { prefix: 'ORQ', perMonth: 9, internal: 0.45, external: 0.18, drift: -0.025, testDays: 5 },
+    { prefix: 'LAV', perMonth: 6, internal: 0.12, external: 0.05, drift: 0.02, testDays: 3 },
   ]
   const out: RawIssue[] = []
   const end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))
@@ -62,10 +64,12 @@ export function demoIssues(today = new Date()): RawIssue[] {
           : undefined
         if (resolved && resolved > today) resolved.setTime(today.getTime() - 86_400_000)
         const epic = r() < 0.85 ? pick(epics) : undefined
+        const comps = [pick(COMPONENTS)]
+        const testDays = resolved ? Math.round((0.3 + r() * p.testDays * 2) * 10) / 10 : undefined
         out.push({
           key, type: r() < 0.7 ? 'Story' : 'Task', title: pick(FEATURES), status,
           priority: pick(['High', 'Medium', 'Medium', 'Low']),
-          created: iso(created), resolved: resolved && iso(resolved), epicKey: epic,
+          created: iso(created), resolved: resolved && iso(resolved), epicKey: epic, components: comps, testDays,
           testSince: status === 'Em Teste' ? iso(new Date(today.getTime() - r() * 15 * 86_400_000)) : undefined,
         })
         // bugs internos (encontrados pelo QA antes de entregar)
@@ -74,16 +78,21 @@ export function demoIssues(today = new Date()): RawIssue[] {
           bugs++
           out.push({
             key: `${p.prefix}-${n++}`, type: 'Sub-bug', title: pick(BUGS), status: 'Done', priority: pick(['High', 'Medium', 'Low']),
-            created: iso(created), resolved: iso(resolved ?? created), parentKey: key, epicKey: epic,
+            created: iso(created), resolved: iso(new Date(Math.min(created.getTime() + (0.2 + r() * 4) * 86_400_000, today.getTime()))), parentKey: key, epicKey: epic, components: comps,
           })
         }
         // bugs externos (escaparam para produção)
         if (resolved && r() < eRate) {
           const found = new Date(Math.min(resolved.getTime() + (3 + r() * 20) * 86_400_000, today.getTime()))
+          const priority = pick(['Highest', 'High', 'Medium', 'Medium', 'Low'])
+          const fixed = r() < 0.8
+          // Bugs graves são corrigidos mais rápido, como na vida real.
+          const speed = { Highest: 1.5, High: 4, Medium: 9, Low: 15 }[priority]!
+          const fixedAt = new Date(Math.min(found.getTime() + (0.2 + r() * speed) * 86_400_000, today.getTime()))
           out.push({
-            key: `${p.prefix}-${n++}`, type: 'Bug', title: pick(BUGS), status: r() < 0.8 ? 'Done' : 'Em Desenvolvimento',
-            priority: pick(['Highest', 'High', 'Medium', 'Medium', 'Low']),
-            created: iso(found), resolved: iso(found), parentKey: r() < 0.75 ? key : undefined, epicKey: r() < 0.75 ? epic : undefined,
+            key: `${p.prefix}-${n++}`, type: 'Bug', title: pick(BUGS), status: fixed ? 'Done' : 'Em Desenvolvimento',
+            priority, components: comps,
+            created: iso(found), resolved: fixed ? iso(fixedAt) : undefined, parentKey: r() < 0.75 ? key : undefined, epicKey: r() < 0.75 ? epic : undefined,
           })
         }
       }

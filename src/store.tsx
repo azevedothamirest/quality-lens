@@ -25,11 +25,31 @@ function loadSettings(): Settings {
   return {
     squads: s.squads ?? defaultSettings.squads,
     goals: { ...defaultSettings.goals, ...s.goals },
+    teamGoals: s.teamGoals ?? {},
+    milestones: s.milestones ?? [],
     rules: { ...defaultSettings.rules, ...s.rules, stages: { ...defaultSettings.rules.stages, ...s.rules?.stages } },
   }
 }
 
 export type View = 'overview' | 'benchmark' | 'flow' | 'deliveries' | 'bugs' | 'report' | 'settings'
+const VIEWS: View[] = ['overview', 'benchmark', 'flow', 'deliveries', 'bugs', 'report', 'settings']
+
+/** Estado compartilhável na URL: #visao?periodo=2026-Q4&times=GIR,LAV */
+function readHash() {
+  const [v, q = ''] = location.hash.slice(1).split('?')
+  const params = new URLSearchParams(q)
+  return {
+    view: (VIEWS.includes(v as View) ? v : 'overview') as View,
+    period: params.get('periodo') ?? undefined,
+    teams: params.get('times')?.split(',').filter(Boolean) ?? [],
+  }
+}
+
+export function buildHash(view: View, period: string, teams: string[]) {
+  const params = new URLSearchParams({ periodo: period })
+  if (teams.length) params.set('times', teams.join(','))
+  return `#${view}?${params.toString().replace(/%2C/g, ',')}`
+}
 
 interface Ctx {
   issues: Issue[]
@@ -54,7 +74,7 @@ const StoreCtx = createContext<Ctx | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Stored>(() => load(KEY_DATA, () => ({ raw: demoIssues(), source: 'demo', importedAt: new Date().toISOString() })))
   const [settings, setSettingsState] = useState<Settings>(loadSettings)
-  const [view, setView] = useState<View>(() => (location.hash.slice(1) as View) || 'overview')
+  const [view, setView] = useState<View>(() => readHash().view)
   const [drill, setDrill] = useState<Drill | null>(null)
 
   const issues = useMemo(() => data.raw.map(r => classify(r, settings)).filter(i => i.kind !== 'ignored'), [data, settings])
@@ -62,8 +82,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const months = useMemo(() => [...new Set(issues.map(monthOf))].sort(), [issues])
   const options = useMemo(() => periodOptions(months), [months])
 
-  const [periodId, setPeriodId] = useState<string>(() => String(new Date().getFullYear()))
-  const [squadSel, setSquads] = useState<string[]>([])
+  const [periodId, setPeriodId] = useState<string>(() => readHash().period ?? String(new Date().getFullYear()))
+  const [squadSel, setSquads] = useState<string[]>(() => readHash().teams)
   const squads = squadSel.length ? squadSel.filter(s => allSquads.includes(s)) : allSquads
 
   // Se o período escolhido não existir nos dados, cai no ano mais recente.
@@ -73,10 +93,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [options, periodId])
 
   useEffect(() => { localStorage.setItem(KEY_DATA, JSON.stringify(data)) }, [data])
+  // Mantém a URL igual ao que está na tela, sem criar entradas no histórico a cada filtro.
   useEffect(() => {
-    const onHash = () => setView((location.hash.slice(1) as View) || 'overview')
+    const h = buildHash(view, periodId, squadSel)
+    if (location.hash !== h) history.replaceState(null, '', h)
+  }, [view, periodId, squadSel])
+  useEffect(() => {
+    const onHash = () => {
+      // também cobre voltar/avançar do navegador
+      const h = readHash()
+      setView(h.view)
+      if (h.period) setPeriodId(h.period)
+      setSquads(h.teams)
+    }
     addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
+    addEventListener('popstate', onHash)
+    return () => {
+      removeEventListener('hashchange', onHash)
+      removeEventListener('popstate', onHash)
+    }
   }, [])
 
   const value: Ctx = {
@@ -97,7 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     view,
     go: (v, d) => {
       setDrill(d ?? null)
-      location.hash = v
+      history.pushState(null, '', buildHash(v, periodId, squadSel))
       setView(v)
       scrollTo({ top: 0 })
     },

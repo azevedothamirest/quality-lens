@@ -12,11 +12,13 @@ Painel de qualidade de engenharia para times de QA. Lê as issues do Jira (CSV o
 |---|---|
 | **Visão geral** | Entregas, % de rejeição, % de bugs externos e nota da organização, com comparação ao período anterior e tendência de 12 meses |
 | **Alertas** | Ranking por time e 13 regras automáticas (críticas, de atenção e positivas), cada uma com atalho para os itens que a geraram |
-| **Fluxo** | Pipeline a fazer → desenvolvimento → teste → concluído, sprint completion, flow efficiency, 1º ciclo de QA e fila de teste parada |
+| **Fluxo** | Pipeline a fazer → desenvolvimento → teste → concluído, sprint completion, flow efficiency, 1º ciclo de QA fila de teste parada e tempo em teste (média, pior caso e quanto do ciclo vai para o QA) |
 | **Entregas** | Tabela com busca e filtros por etapa e "com bugs" |
-| **Ocorrências** | Bugs internos e externos com a entrega/épico de origem e as entregas que mais geraram bugs |
+| **Ocorrências** | Bugs internos e externos com a origem, tempo de correção por gravidade e por time, e mapa de calor por componente ou épico |
 | **Relatórios** | Mensal, trimestral, semestral ou anual, de uma ou várias times, exportado em PDF pela impressão do navegador |
 | **Configuração** | Importação, metas, nomes das times e regras de leitura do Jira (tipos, status, etiquetas), tudo pela tela |
+
+Também dá para **apresentar** (tela cheia, passando pelos números, ideal para retrospectivas) e **compartilhar por link**: período e times escolhidos ficam na URL.
 
 ## Princípios
 

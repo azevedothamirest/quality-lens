@@ -61,7 +61,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; color: var(--fg); white-space: nowrap; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
 nav { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
-nav button { background: none; border: 0; padding: 8px 14px; border-radius: 999px; color: var(--muted); white-space: nowrap; font-size: 14px; }
+nav button { background: none; border: 0; padding: 8px 11px; border-radius: 999px; color: var(--muted); white-space: nowrap; font-size: 14px; }
 nav button:hover { color: var(--fg); }
 nav button.on { background: var(--lilac); color: #0a0a0a; font-weight: 600; }
 
@@ -222,3 +222,41 @@ footer a { color: var(--lilac); text-decoration: none; }
 .insight-list .chip { font-size: 9px; padding: 2px 8px; white-space: nowrap; }
 .insight-list .link, .link-spacer { width: 44px; text-align: right; }
 @media (max-width: 640px) { .insight-list .chip { display: none; } }
+
+/* tempos e mapa de calor */
+.mini-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.mini-kpis div { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.mini-kpis .mono { font-size: 10px; }
+.mini-kpis strong { font-size: 24px; }
+.heat td, .heat th { text-align: center; padding: 6px; }
+.heat td:first-child, .heat th:first-child { text-align: left; }
+.heat-cell { background: color-mix(in srgb, var(--lilac) calc(var(--a) * 85%), transparent); border-radius: 6px; font-weight: 600; min-width: 36px; }
+.input-row { display: flex; gap: 6px; }
+.input-row input { flex: 1; min-width: 0; }
+.grow-input { flex: 1; min-width: 200px; }
+.modal-sm { width: min(520px, calc(100vw - 32px)); }
+.modal-body-plain { margin: 16px 0; }
+
+/* modo apresentação */
+.small-pill { padding: 7px 14px; font-size: 13px; white-space: nowrap; }
+.presentation { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; padding: 28px 48px; gap: 16px;
+  background: radial-gradient(900px 600px at 0% 0%, var(--glow-lilac), transparent 60%), radial-gradient(900px 600px at 100% 100%, var(--glow-green), transparent 60%), var(--bg); }
+.presentation header, .presentation footer { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.slide { flex: 1; display: flex; flex-direction: column; min-height: 0; animation: slide-in 0.35s ease; }
+@keyframes slide-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide { animation: none; } }
+.slide h2 { font-size: clamp(28px, 4vw, 48px); margin: 0 0 20px; letter-spacing: -0.02em; }
+.slide-body { flex: 1; min-height: 0; overflow: auto; font-size: 18px; }
+.slide-cover { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.slide-cover h1 { font-size: clamp(48px, 8vw, 104px); margin: 0; letter-spacing: -0.03em; line-height: 1; }
+.slide-cover p { font-size: 24px; }
+.slide-kpis { height: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.slide-kpis div { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; }
+.slide-kpis strong { font-size: clamp(56px, 8vw, 120px); letter-spacing: -0.03em; line-height: 1; }
+.slide-rank { margin: 0; padding-left: 36px; display: grid; gap: 14px; font-size: 24px; }
+.slide-rank li { display: flex; gap: 20px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.slide-rank .muted { font-size: 16px; }
+.slide-rank .badge { font-size: 18px; min-width: 56px; padding: 6px 12px; }
+.dots { display: flex; gap: 6px; }
+.dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; background: var(--border); padding: 0; }
+.dots button.on { background: var(--lilac); width: 28px; border-radius: 999px; }

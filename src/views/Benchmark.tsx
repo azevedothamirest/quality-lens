@@ -4,6 +4,7 @@ import { Card, chartColors, InsightCard, ScoreBadge, Segmented, tooltipStyle } f
 import { generateInsights, type Tone } from '../core/insights'
 import { computeMetrics, fmtPct, orgScore, withinGoal } from '../core/metrics'
 import { useScoped, useStore } from '../store'
+import { goalsFor } from '../core/classify'
 import { usePaged } from '../components/pager'
 
 export default function Benchmark() {
@@ -42,10 +43,10 @@ export default function Benchmark() {
                     <td><strong>{r.name}</strong>{r.m.smallSample && <span className="chip mono warn-chip" title="Menos de 5 entregas">amostra</span>}</td>
                     <td>{r.m.delivered}</td>
                     <td>{r.m.internalBugs}</td>
-                    <td className={cls(withinGoal.rejection(r.m, g))}>{fmtPct(r.m.rejection)}</td>
+                    <td className={cls(withinGoal.rejection(r.m, goalsFor(settings, r.s)))}>{fmtPct(r.m.rejection)}</td>
                     <td>{r.m.externalBugs}</td>
-                    <td className={cls(withinGoal.external(r.m, g))}>{fmtPct(r.m.externalRate)}</td>
-                    <td className={cls(withinGoal.firstPass(r.m, g))}>{fmtPct(r.m.firstPass)}</td>
+                    <td className={cls(withinGoal.external(r.m, goalsFor(settings, r.s)))}>{fmtPct(r.m.externalRate)}</td>
+                    <td className={cls(withinGoal.firstPass(r.m, goalsFor(settings, r.s)))}>{fmtPct(r.m.firstPass)}</td>
                     <td><ScoreBadge score={r.m.score} /></td>
                   </tr>
                 ))}

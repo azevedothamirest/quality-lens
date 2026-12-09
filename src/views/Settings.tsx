@@ -3,7 +3,8 @@ import { Card } from '../components/ui'
 import { defaultSettings } from '../core/classify'
 import { parseCsv } from '../core/csv'
 import { demoIssues } from '../core/demo'
-import type { Goals, RawIssue, Rules, Settings as S } from '../core/types'
+import type { Goals, Milestone, RawIssue, Rules, Settings as S } from '../core/types'
+import { monthLabel } from '../core/period'
 import { useStore } from '../store'
 import { usePaged } from '../components/pager'
 
@@ -67,6 +68,79 @@ function RulesModal({ rules, onSave, onClose }: { rules: Rules; onSave: (r: Rule
   )
 }
 
+const GOAL_FIELDS: [keyof Goals, string][] = [['rejection', '% Rejeição máx.'], ['external', '% Bugs externos máx.'], ['firstPass', '1º ciclo de QA mín. %'], ['agingDays', 'Alerta de fila em teste (dias)']]
+
+/** Metas de um time. Campo vazio = usa a meta geral. */
+function TeamGoalsModal({ name, base, value, onSave, onClose }: { name: string; base: Goals; value: Partial<Goals>; onSave: (v: Partial<Goals>) => void; onClose: () => void }) {
+  const [v, setV] = useState<Partial<Goals>>(value)
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  return (
+    <dialog ref={ref} className="modal modal-sm" onClose={onClose} onClick={e => e.target === ref.current && ref.current?.close()}>
+      <header>
+        <h2>Metas do time {name}</h2>
+        <button className="ghost" onClick={() => ref.current?.close()} aria-label="Fechar">✕</button>
+      </header>
+      <p className="muted small">Deixe em branco para usar a meta geral. Útil para um time novo, que ainda está ganhando ritmo.</p>
+      <div className="form-grid modal-body-plain">
+        {GOAL_FIELDS.map(([k, l]) => (
+          <label className="field" key={k}>
+            <span className="mono">{l}</span>
+            <input type="number" min={0} placeholder={`geral: ${base[k]}`} value={v[k] ?? ''}
+              onChange={e => {
+                const next = { ...v }
+                if (e.target.value === '') delete next[k]
+                else next[k] = Number(e.target.value)
+                setV(next)
+              }} />
+          </label>
+        ))}
+      </div>
+      <footer>
+        <button className="ghost" onClick={() => setV({})}>Usar metas gerais</button>
+        <span className="grow" />
+        <button className="ghost" onClick={() => ref.current?.close()}>Cancelar</button>
+        <button className="pill" onClick={() => onSave(v)}>Salvar metas</button>
+      </footer>
+    </dialog>
+  )
+}
+
+/** Eventos anotados na linha do tempo, para explicar picos nos gráficos. */
+function MilestonesCard({ milestones, onChange }: { milestones: Milestone[]; onChange: (m: Milestone[]) => void }) {
+  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7))
+  const [label, setLabel] = useState('')
+  const sorted = [...milestones].sort((a, b) => b.month.localeCompare(a.month))
+  const page = usePaged(sorted)
+  const add = () => {
+    if (!label.trim() || !month) return
+    onChange([...milestones, { id: crypto.randomUUID(), month, label: label.trim().slice(0, 60) }])
+    setLabel('')
+  }
+  return (
+    <Card title="Marcos na linha do tempo" span={12}>
+      <p className="muted small">Anote eventos que explicam picos, como “release grande” ou “time trocou de QA”. Eles aparecem no gráfico da visão geral.</p>
+      <form className="row" onSubmit={e => { e.preventDefault(); add() }}>
+        <input type="month" value={month} onChange={e => setMonth(e.target.value)} aria-label="Mês do marco" />
+        <input className="grow-input" value={label} maxLength={60} placeholder="O que aconteceu?" onChange={e => setLabel(e.target.value)} aria-label="Descrição do marco" />
+        <button className="pill" type="submit" disabled={!label.trim()}>Adicionar</button>
+      </form>
+      {sorted.length > 0 && (
+        <ul className="queue">
+          {page.items.map(m => (
+            <li key={m.id}>
+              <span className="mono-cell">{monthLabel(m.month)}</span>
+              <span className="grow">{m.label}</span>
+              <button className="link mono" onClick={() => onChange(milestones.filter(x => x.id !== m.id))} aria-label={`Remover ${m.label}`}>remover</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {page.pager}
+    </Card>
+  )
+}
+
 export default function Settings() {
   const { settings, setSettings, data, replaceData, allSquads, issues } = useStore()
   const [draft, setDraft] = useState<S>(settings)
@@ -79,6 +153,8 @@ export default function Settings() {
 
   const squadPage = usePaged(prefixes)
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [goalsFor, setGoalsFor] = useState<string | null>(null)
+  const saveNow = (next: S) => { setSettings(next); setDraft(d => ({ ...d, teamGoals: next.teamGoals, milestones: next.milestones })) }
 
   async function onFile(f: File) {
     const text = await f.text()
@@ -138,10 +214,13 @@ export default function Settings() {
         <Card title="Times · prefixo da chave → nome" span={6}>
           <div className="form-grid">
             {squadPage.items.map(p => (
-              <label className="field" key={p}>
-                <span className="mono">{p}{!allSquads.includes(p) && ' · sem dados'}</span>
-                <input value={draft.squads[p] ?? ''} placeholder={p} onChange={e => setDraft({ ...draft, squads: { ...draft.squads, [p]: e.target.value } })} />
-              </label>
+              <div className="field" key={p}>
+                <span className="mono">{p}{!allSquads.includes(p) && ' · sem dados'}{settings.teamGoals[p] && Object.keys(settings.teamGoals[p]).length > 0 && ' · metas próprias'}</span>
+                <div className="input-row">
+                  <input value={draft.squads[p] ?? ''} placeholder={p} aria-label={`Nome do time ${p}`} onChange={e => setDraft({ ...draft, squads: { ...draft.squads, [p]: e.target.value } })} />
+                  <button className="ghost small" onClick={() => setGoalsFor(p)}>Metas</button>
+                </div>
+              </div>
             ))}
           </div>
           {squadPage.pager}
@@ -155,12 +234,28 @@ export default function Settings() {
             })}
           </dl>
         </Card>
+        <MilestonesCard milestones={settings.milestones} onChange={milestones => saveNow({ ...settings, milestones })} />
       </div>
       <div className="savebar">
         <button className="ghost" onClick={() => setDraft(defaultSettings)}>Restaurar padrões</button>
         <button className="ghost" disabled={!dirty} onClick={() => setDraft(settings)}>Descartar</button>
         <button className="pill" disabled={!dirty} onClick={() => setSettings(draft)}>Salvar configuração</button>
       </div>
+      {goalsFor && (
+        <TeamGoalsModal
+          name={settings.squads[goalsFor] ?? goalsFor}
+          base={settings.goals}
+          value={settings.teamGoals[goalsFor] ?? {}}
+          onClose={() => setGoalsFor(null)}
+          onSave={v => {
+            const teamGoals = { ...settings.teamGoals }
+            if (Object.keys(v).length) teamGoals[goalsFor] = v
+            else delete teamGoals[goalsFor]
+            saveNow({ ...settings, teamGoals })
+            setGoalsFor(null)
+          }}
+        />
+      )}
       {rulesOpen && (
         <RulesModal
           rules={settings.rules}

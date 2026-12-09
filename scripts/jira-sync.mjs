@@ -26,7 +26,7 @@ if (!JIRA_BASE_URL || !JIRA_EMAIL || !JIRA_API_TOKEN || !JIRA_JQL) {
 }
 
 const auth = 'Basic ' + Buffer.from(`${JIRA_EMAIL}:${JIRA_API_TOKEN}`).toString('base64')
-const fields = ['summary', 'issuetype', 'status', 'priority', 'created', 'resolutiondate', 'parent', 'labels', JIRA_EPIC_FIELD].filter(Boolean)
+const fields = ['summary', 'issuetype', 'status', 'priority', 'created', 'resolutiondate', 'parent', 'labels', 'components', JIRA_EPIC_FIELD].filter(Boolean)
 const TEST_STATUSES = /teste|test|qa|homolog/i
 
 async function jira(path, body) {
@@ -44,6 +44,24 @@ function testSince(changelog) {
   const hits = (changelog?.histories ?? [])
     .flatMap(h => h.items.filter(i => i.field === 'status' && TEST_STATUSES.test(i.toString ?? '')).map(() => h.created))
   return hits.sort().at(-1)
+}
+
+/** Soma o tempo (em dias) que a issue passou em status de teste, a partir do changelog. */
+function testDays(changelog, now = new Date().toISOString()) {
+  const moves = (changelog?.histories ?? [])
+    .flatMap(h => h.items.filter(i => i.field === 'status').map(i => ({ at: h.created, from: i.fromString ?? '', to: i.toString ?? '' })))
+    .sort((a, b) => a.at.localeCompare(b.at))
+  let total = 0
+  let enteredAt
+  for (const m of moves) {
+    if (TEST_STATUSES.test(m.to) && !enteredAt) enteredAt = m.at
+    else if (!TEST_STATUSES.test(m.to) && enteredAt) {
+      total += (new Date(m.at) - new Date(enteredAt)) / 86_400_000
+      enteredAt = undefined
+    }
+  }
+  if (enteredAt) total += (new Date(now) - new Date(enteredAt)) / 86_400_000
+  return moves.length ? Math.round(total * 10) / 10 : undefined
 }
 
 const out = []
@@ -66,6 +84,8 @@ do {
       epicKey: parentIsEpic ? parent.key : (JIRA_EPIC_FIELD && f[JIRA_EPIC_FIELD]) || undefined,
       labels: f.labels ?? [],
       testSince: testSince(it.changelog),
+      components: (f.components ?? []).map(c => c.name),
+      testDays: testDays(it.changelog),
     })
   }
   process.stdout.write(`\r${out.length} issues…`)

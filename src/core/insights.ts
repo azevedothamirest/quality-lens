@@ -1,4 +1,4 @@
-import { isCritical } from './classify'
+import { goalsFor, isCritical } from './classify'
 import { computeMetrics, median, SMALL_SAMPLE, type Metrics } from './metrics'
 import { addMonths, daysBetween, monthLabel, monthOf } from './period'
 import type { Issue, MonthKey, Settings } from './types'
@@ -72,7 +72,7 @@ type Rule = (c: Ctx) => Insight[]
 const rules: Rule[] = [
   // 🔴 Rejeição acima da meta por ≥3 meses seguidos (histórico completo)
   c => c.squads.flatMap(s => {
-    const st = longestStreak(bySquad(c.issues, s), m => m.rejection! > c.settings.goals.rejection)
+    const st = longestStreak(bySquad(c.issues, s), m => m.rejection! > goalsFor(c.settings, s).rejection)
     if (st.len < 3) return []
     return [{
       rule: 'streak-rejection', tone: 'crit', scope: 'history', magnitude: st.len,
@@ -109,7 +109,7 @@ const rules: Rule[] = [
   },
   // 🔴 Entregas paradas em teste (fila atual)
   c => c.squads.flatMap(s => {
-    const stuck = bySquad(c.issues, s).filter(i => i.kind === 'delivery' && i.stage === 'test' && i.testSince && daysBetween(i.testSince, c.now) > c.settings.goals.agingDays)
+    const stuck = bySquad(c.issues, s).filter(i => i.kind === 'delivery' && i.stage === 'test' && i.testSince && daysBetween(i.testSince, c.now) > goalsFor(c.settings, s).agingDays)
     if (!stuck.length) return []
     const oldest = Math.max(...stuck.map(i => daysBetween(i.testSince!, c.now)))
     return [{
@@ -227,7 +227,7 @@ const rules: Rule[] = [
   },
   // ✅ Meta de bugs externos cumprida por ≥3 meses seguidos
   c => c.squads.flatMap(s => {
-    const st = longestStreak(bySquad(c.issues, s), m => m.externalRate! <= c.settings.goals.external, lastMonth(c.months))
+    const st = longestStreak(bySquad(c.issues, s), m => m.externalRate! <= goalsFor(c.settings, s).external, lastMonth(c.months))
     if (st.len < 3 || !st.ongoing) return []
     return [{
       rule: 'goal-streak', tone: 'ok', scope: 'window', magnitude: st.len,

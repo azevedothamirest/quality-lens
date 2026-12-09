@@ -4,12 +4,14 @@ import { Card, chartColors, Kpi, tooltipStyle } from '../components/ui'
 import { computeMetrics, fmtPct, withinGoal } from '../core/metrics'
 import { daysBetween } from '../core/period'
 import { useScoped, useStore } from '../store'
+import { goalsFor } from '../core/classify'
 import { usePaged } from '../components/pager'
+import { TestTimeCard } from '../components/timing'
 
 export default function Flow() {
   const { period, settings, squads, go } = useStore()
   const scoped = useScoped()
-  const g = settings.goals
+  const g = goalsFor(settings, squads.length === 1 ? squads[0] : undefined)
   const m = useMemo(() => computeMetrics(scoped, period.months), [scoped, period])
   const per = useMemo(() => squads.map(s => {
     const x = computeMetrics(scoped.filter(i => i.squad === s), period.months)
@@ -52,6 +54,8 @@ export default function Flow() {
             ))}
           </div>
         </Card>
+
+        <TestTimeCard issues={scoped} months={period.months} />
 
         <Card title="Etapas por time" span={7}>
           <ResponsiveContainer width="100%" height={280}>

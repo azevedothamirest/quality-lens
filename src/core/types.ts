@@ -20,6 +20,10 @@ export interface Issue {
   epicKey?: string
   /** Quando entrou na etapa de teste pela última vez (para aging). */
   testSince?: string
+  /** Componentes/módulos do produto (para o mapa de calor). */
+  components: string[]
+  /** Dias somados na etapa de teste (entregas concluídas). */
+  testDays?: number
 }
 
 /** Linha crua vinda da importação, antes de classificar. */
@@ -35,6 +39,8 @@ export interface RawIssue {
   epicKey?: string
   labels?: string[]
   testSince?: string
+  components?: string[]
+  testDays?: number
 }
 
 export interface Goals {
@@ -53,9 +59,19 @@ export interface Rules {
   internalBugLabels: string[]
 }
 
+export interface Milestone {
+  id: string
+  month: MonthKey
+  label: string
+}
+
 export interface Settings {
   squads: Record<string, string> // prefixo → nome
   goals: Goals
+  /** Metas específicas por time; o que ficar vazio usa a meta geral. */
+  teamGoals: Record<string, Partial<Goals>>
+  /** Eventos anotados na linha do tempo. */
+  milestones: Milestone[]
   rules: Rules
 }
 

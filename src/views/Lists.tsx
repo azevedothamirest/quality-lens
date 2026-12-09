@@ -5,6 +5,7 @@ import { monthOf } from '../core/period'
 import type { Issue, Stage } from '../core/types'
 import { useScoped, useStore } from '../store'
 import { usePaged } from '../components/pager'
+import { FixTimeCard, HeatmapCard } from '../components/timing'
 
 function useFiltered(kinds: Issue['kind'][]) {
   const { period, drill } = useStore()
@@ -78,6 +79,8 @@ export function Deliveries() {
 
 export function Bugs() {
   const { period, drill, issues } = useStore()
+  const scoped = useScoped()
+  const heatMonths = period.months.length >= 6 ? period.months : period.previous(1)[0].months.concat(period.months).slice(-6)
   const base = useFiltered(['internalBug', 'externalBug'])
   const [kind, setKind] = useState<'all' | 'internalBug' | 'externalBug'>(drill?.kind === 'internalBug' || drill?.kind === 'externalBug' ? drill.kind : 'all')
   const [q, setQ] = useState('')
@@ -110,6 +113,8 @@ export function Bugs() {
             {originPage.pager}
           </Card>
         )}
+        <FixTimeCard issues={scoped} months={period.months} />
+        <HeatmapCard issues={scoped} months={heatMonths} />
         <Card title={`${list.length} bugs`} right={
           <div className="toolbar">
             <input placeholder="Buscar chave ou título" value={q} onChange={e => setQ(e.target.value)} />

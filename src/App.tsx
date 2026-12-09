@@ -6,6 +6,7 @@ import Flow from './views/Flow'
 import { Bugs, Deliveries } from './views/Lists'
 import Report from './views/Report'
 import Settings from './views/Settings'
+import Presentation from './views/Presentation'
 
 const NAV: { id: View; label: string }[] = [
   { id: 'overview', label: 'Visão geral' },
@@ -14,8 +15,19 @@ const NAV: { id: View; label: string }[] = [
   { id: 'deliveries', label: 'Entregas' },
   { id: 'bugs', label: 'Ocorrências' },
   { id: 'report', label: 'Relatórios' },
-  { id: 'settings', label: 'Configuração' },
+  { id: 'settings', label: 'Ajustes' },
 ]
+
+function CopyLink() {
+  const [done, setDone] = useState(false)
+  return (
+    <button className="ghost small" onClick={async () => {
+      await navigator.clipboard.writeText(location.href)
+      setDone(true)
+      setTimeout(() => setDone(false), 2000)
+    }}>{done ? 'Link copiado ✓' : 'Copiar link desta visão'}</button>
+  )
+}
 
 function Shell() {
   const { view, go, options, period, setPeriodId, allSquads, squads, setSquads, settings, data } = useStore()
@@ -26,6 +38,8 @@ function Shell() {
     localStorage.setItem('quality-lens:theme', theme)
   }, [theme])
 
+  const [presenting, setPresenting] = useState(false)
+  if (presenting) return <Presentation onExit={() => setPresenting(false)} />
   const showFilters = view !== 'settings' && view !== 'report'
   const all = squads.length === allSquads.length
 
@@ -36,6 +50,7 @@ function Shell() {
         <nav>
           {NAV.map(n => <button key={n.id} className={view === n.id ? 'on' : ''} onClick={() => go(n.id)}>{n.label}</button>)}
         </nav>
+        <button className="pill small-pill" onClick={() => setPresenting(true)}>Apresentar</button>
         <button className="ghost mono" onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))} aria-label="Alternar tema">{theme === 'dark' ? '☀' : '☾'}</button>
       </header>
 
@@ -60,6 +75,8 @@ function Shell() {
             })}
           </div>
           {data.source === 'demo' && <span className="chip mono warn-chip">dados de demonstração</span>}
+          <span className="grow" />
+          <CopyLink />
         </div>
       )}
 

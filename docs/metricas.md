@@ -25,6 +25,18 @@ Código: [`src/core/metrics.ts`](../src/core/metrics.ts) e [`src/core/insights.t
 
 Faixas da nota: 95+ Excelente · 85+ Bom · 70+ Atenção · 50+ Ruim · abaixo de 50 Crítico.
 
+## Tempos
+
+| Métrica | Como é calculada |
+|---|---|
+| Tempo de correção | dias da abertura à resolução de cada bug resolvido no período; mostra mediana, média, “90% até” e o mais lento |
+| Tempo em teste | dias somados em status de teste por entrega concluída (vem do histórico do Jira ou da coluna “Dias em teste” do CSV) |
+| Parte do ciclo em teste | tempo em teste ÷ tempo total da criação à conclusão; acima de 40% o gargalo tende a estar no QA |
+
+## Metas por time
+
+Cada time pode ter metas próprias (Ajustes → Times → Metas). O que ficar vazio usa a meta geral. Os alertas de sequência, fila parada e meta batida usam as metas de cada time.
+
 ## Regras de alerta
 
 | Regra | Tipo | Dispara quando | Olha para |

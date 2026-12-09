@@ -1,4 +1,4 @@
-import type { Issue, Kind, Priority, RawIssue, Rules, Settings, Stage } from './types'
+import type { Goals, Issue, Kind, Priority, RawIssue, Rules, Settings, Stage } from './types'
 
 export const defaultRules: Rules = {
   stages: {
@@ -16,6 +16,8 @@ export const defaultRules: Rules = {
 export const defaultSettings: Settings = {
   squads: { GIR: 'Girassol', ORQ: 'Orquídea', LAV: 'Lavanda' },
   goals: { rejection: 20, external: 10, firstPass: 80, agingDays: 7 },
+  teamGoals: {},
+  milestones: [],
   rules: defaultRules,
 }
 
@@ -68,7 +70,17 @@ export function classify(raw: RawIssue, settings: Settings): Issue {
     parentKey: raw.parentKey?.toUpperCase() || undefined,
     epicKey: raw.epicKey?.toUpperCase() || undefined,
     testSince: stage === 'test' ? raw.testSince : undefined,
+    components: (raw.components ?? []).filter(Boolean),
+    testDays: raw.testDays,
   }
+}
+
+/** Metas de um time: as específicas dele por cima das gerais. */
+export function goalsFor(s: Settings, squad?: string): Goals {
+  const own = squad ? s.teamGoals[squad] : undefined
+  if (!own) return s.goals
+  const clean = Object.fromEntries(Object.entries(own).filter(([, v]) => typeof v === 'number' && !Number.isNaN(v)))
+  return { ...s.goals, ...clean }
 }
 
 export const squadName = (code: string, s: Settings) => s.squads[code] ?? code
