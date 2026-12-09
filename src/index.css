@@ -263,3 +263,19 @@ footer a { color: var(--lilac); text-decoration: none; }
 .check-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .check-list.column { flex-direction: column; gap: 10px; }
 .modal select { width: 100%; }
+
+/* integrações */
+.integrations { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.int-tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.int-tile.on { border-color: color-mix(in srgb, var(--green) 50%, transparent); }
+.int-tile header { display: flex; gap: 12px; align-items: center; }
+.int-tile header div { display: flex; flex-direction: column; gap: 2px; }
+.int-logo { width: 36px; height: 36px; border-radius: 10px; display: inline-grid; place-items: center; font-weight: 700; color: #fff; flex-shrink: 0; vertical-align: middle; margin-right: 6px; }
+.int-jira { background: #2684ff; } .int-trello { background: #0079bf; } .int-azure { background: #0078d4; background: linear-gradient(135deg, #0078d4, #5ea0ef); }
+.ok-chip { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+.int-tile .chip { font-size: 10px; padding: 3px 10px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 14px; }
+.cmd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; }
+.env-list { margin: 0; display: grid; gap: 8px; }
+.env-list dd { margin: 2px 0 0; }
+.mapping { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }

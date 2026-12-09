@@ -7,8 +7,9 @@ import type { Goals, Milestone, RawIssue, Rules, Settings as S } from '../core/t
 import { monthLabel } from '../core/period'
 import { useStore } from '../store'
 import { usePaged } from '../components/pager'
+import { IntegrationsCard } from '../components/integrations'
 
-const SOURCE = { demo: 'dados de demonstração', csv: 'CSV importado', jira: 'sincronização com o Jira' }
+const SOURCE = { demo: 'dados de demonstração', csv: 'CSV importado', jira: 'Jira', trello: 'Trello', azure: 'Azure DevOps' }
 
 function ListField({ label, value, onChange }: { label: string; value: string[]; onChange: (v: string[]) => void }) {
   return (
@@ -160,12 +161,14 @@ export default function Settings() {
     const text = await f.text()
     if (f.name.endsWith('.json')) {
       try {
-        const raw = JSON.parse(text) as RawIssue[]
+        const parsed = JSON.parse(text) as RawIssue[] | { source?: string; issues: RawIssue[] }
+        const raw = Array.isArray(parsed) ? parsed : parsed.issues
+        const source = (!Array.isArray(parsed) && ['jira', 'trello', 'azure'].includes(parsed.source ?? '') ? parsed.source : 'jira') as 'jira' | 'trello' | 'azure'
         if (!Array.isArray(raw) || !raw.every(r => r.key && r.created)) throw new Error()
-        replaceData(raw, 'jira')
-        setMsg({ tone: 'ok', text: `${raw.length} itens importados do JSON.` })
+        replaceData(raw, source)
+        setMsg({ tone: 'ok', text: `${raw.length} itens importados de ${SOURCE[source]}.` })
       } catch {
-        setMsg({ tone: 'crit', text: 'JSON inválido: esperado o arquivo gerado por npm run sync.' })
+        setMsg({ tone: 'crit', text: 'Arquivo inválido: use o quality-lens-export.json gerado pelo npm run sync.' })
       }
       return
     }
@@ -192,11 +195,8 @@ export default function Settings() {
           </div>
           {msg && <p className={msg.tone === 'ok' ? 'up' : 'down'}>{msg.text}</p>}
           <details>
-            <summary className="mono">Como exportar do Jira</summary>
-            <ol className="small">
-              <li><strong>CSV:</strong> no Jira, busque os itens (JQL), clique em <em>Exportar → CSV (todos os campos)</em> e importe aqui.</li>
-              <li><strong>API:</strong> rode <code>npm run sync</code> com o <code>.env</code> configurado; ele gera <code>jira-export.json</code> para importar aqui.</li>
-            </ol>
+            <summary className="mono">Importar CSV do Jira</summary>
+            <p className="small">No Jira, busque os itens (JQL), clique em <em>Exportar → CSV (todos os campos)</em> e importe aqui. Para conexão direta, veja Integrações abaixo.</p>
           </details>
         </Card>
 
@@ -234,6 +234,7 @@ export default function Settings() {
             })}
           </dl>
         </Card>
+        <IntegrationsCard current={data.source} importedAt={data.importedAt} onImport={() => file.current?.click()} />
         <MilestonesCard milestones={settings.milestones} onChange={milestones => saveNow({ ...settings, milestones })} />
       </div>
       <div className="savebar">

@@ -4,10 +4,10 @@ export const defaultRules: Rules = {
   stages: {
     backlog: ['backlog', 'to do', 'a fazer', 'aberto', 'open', 'novo', 'new', 'refinamento', 'ready for development', 'pronto para desenvolver'],
     test: ['em teste', 'teste', 'testing', 'qa', 'in test', 'ready for qa', 'business review', 'homologação', 'homologacao'],
-    done: ['concluído', 'concluido', 'done', 'closed', 'fechado', 'resolvido', 'resolved', 'delivered', 'entregue', 'ready for deploy', 'aguardando deploy'],
+    done: ['concluído', 'concluido', 'done', 'closed', 'fechado', 'feito', 'resolvido', 'resolved', 'delivered', 'entregue', 'ready for deploy', 'aguardando deploy'],
     cancelled: ['cancelado', 'cancelled', 'canceled', 'descartado', "won't do", 'wont do'],
   },
-  deliveryTypes: ['story', 'história', 'historia', 'task', 'tarefa', 'improvement', 'melhoria', 'feature'],
+  deliveryTypes: ['story', 'user story', 'história', 'historia', 'task', 'tarefa', 'improvement', 'melhoria', 'product backlog item', 'pbi', 'requirement', 'requisito'],
   externalBugTypes: ['bug', 'incident', 'incidente', 'defeito'],
   internalBugTypes: ['sub-bug', 'bug interno', 'subtask bug', 'correção', 'correcao'],
   internalBugLabels: ['bug-interno', 'internal-bug', 'reteste'],

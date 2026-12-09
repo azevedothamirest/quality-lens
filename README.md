@@ -45,15 +45,17 @@ npm run build   # build de produção em dist/
 
 ## Usando seus dados
 
-**CSV:** no Jira, faça uma busca (JQL) e clique em *Exportar → CSV (todos os campos)*. Depois, em *Configuração → Importar CSV ou JSON*.
+**CSV do Jira:** faça uma busca (JQL), clique em *Exportar → CSV (todos os campos)* e importe em *Ajustes*.
 
-**API do Jira Cloud:** copie `.env.example` para `.env`, preencha a URL, o e-mail, o [token de API](https://id.atlassian.com/manage-profile/security/api-tokens) e a JQL, e rode:
+**Integrações diretas:** copie `.env.example` para `.env`, preencha a parte da ferramenta que você usa e rode o comando dela. Ele gera `quality-lens-export.json`, que você importa em *Ajustes → Integrações*.
 
-```bash
-npm run sync
-```
+| Ferramenta | Comando | Como os dados são lidos |
+|---|---|---|
+| **Jira Cloud** | `npm run sync:jira` | projeto → time; tipo, status e prioridade do Jira; pai/épico → origem; componentes |
+| **Trello** | `npm run sync:trello` | quadro → time; coluna → status; etiquetas `bug`, `bug interno`, `alta`, `comp:Nome`, `épico:Nome` |
+| **Azure DevOps** | `npm run sync:azure` | caminho de área → time e componente; severidade/prioridade; pai Épico/Feature → épico |
 
-O script gera `jira-export.json`, que você importa pela mesma tela. O token fica só na sua máquina. Esse caminho também traz o histórico de status, o que habilita o alerta de fila parada em teste.
+As credenciais ficam só na sua máquina: o navegador nunca vê os tokens. Os três conectores calculam o tempo em teste pelo histórico de status (no Azure, ligue `AZURE_HISTORY=true`).
 
 Fórmulas e regras estão em [docs/metricas.md](docs/metricas.md).
 

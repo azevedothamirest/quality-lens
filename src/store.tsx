@@ -8,7 +8,7 @@ import type { Drill } from './core/insights'
 const KEY_DATA = 'quality-lens:data'
 const KEY_SETTINGS = 'quality-lens:settings'
 
-interface Stored { raw: RawIssue[]; source: 'demo' | 'csv' | 'jira'; importedAt: string }
+interface Stored { raw: RawIssue[]; source: 'demo' | 'csv' | 'jira' | 'trello' | 'azure'; importedAt: string }
 
 function load<T>(key: string, fallback: () => T): T {
   try {
