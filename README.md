@@ -16,6 +16,8 @@
 ![Sem servidor](https://img.shields.io/badge/servidor-n%C3%A3o%20precisa-2ea44f)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow)](LICENSE)
 
+### [▶ Ver a demo online](https://azevedothamirest.github.io/quality-lens/)
+
 [O que faz](#-o-que-faz) ·
 [Princípios](#-princípios) ·
 [Começar](#-começar) ·
