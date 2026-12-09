@@ -26,8 +26,10 @@ const Head = ({ first }: { first: string }) => (
 )
 
 /** Tempo de correção: abertura → resolução dos bugs resolvidos no período. */
-export function FixTimeCard({ issues, months }: { issues: Issue[]; months: MonthKey[] }) {
-  const { settings, squads } = useStore()
+export function FixTimeCard({ issues, months, teams }: { issues: Issue[]; months: MonthKey[]; teams?: string[] }) {
+  const store = useStore()
+  const { settings } = store
+  const squads = teams ?? store.squads
   const [by, setBy] = useState<'priority' | 'team'>('priority')
   const rows = useMemo(() => by === 'priority'
     ? fixByPriority(issues, months).map(r => ({ label: PRIO[r.priority], s: r }))
@@ -54,8 +56,10 @@ export function FixTimeCard({ issues, months }: { issues: Issue[]; months: Month
 }
 
 /** Tempo em teste: quanto as entregas concluídas ficaram na fila de QA. */
-export function TestTimeCard({ issues, months }: { issues: Issue[]; months: MonthKey[] }) {
-  const { settings, squads } = useStore()
+export function TestTimeCard({ issues, months, teams }: { issues: Issue[]; months: MonthKey[]; teams?: string[] }) {
+  const store = useStore()
+  const { settings } = store
+  const squads = teams ?? store.squads
   const all = stats(testDurations(issues, months))
   const share = testShare(issues, months)
   const rows = squads.map(s => ({ label: settings.squads[s] ?? s, s: stats(testDurations(issues.filter(i => i.squad === s), months)), share: testShare(issues.filter(i => i.squad === s), months) })).filter(r => r.s.count > 0)

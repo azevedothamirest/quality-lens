@@ -63,7 +63,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 nav { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
 nav button { background: none; border: 0; padding: 8px 11px; border-radius: 999px; color: var(--muted); white-space: nowrap; font-size: 14px; }
 nav button:hover { color: var(--fg); }
-nav button.on { background: var(--lilac); color: #0a0a0a; font-weight: 600; }
+nav button.on { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 35%, transparent); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
 select, input:not([type='checkbox']), textarea {
@@ -260,3 +260,6 @@ footer a { color: var(--lilac); text-decoration: none; }
 .dots { display: flex; gap: 6px; }
 .dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; background: var(--border); padding: 0; }
 .dots button.on { background: var(--lilac); width: 28px; border-radius: 999px; }
+.check-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.check-list.column { flex-direction: column; gap: 10px; }
+.modal select { width: 100%; }

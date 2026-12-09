@@ -5,19 +5,128 @@ import { chartColors, InsightList, ScoreBadge, tooltipStyle } from '../component
 import { goalsFor } from '../core/classify'
 import { generateInsights } from '../core/insights'
 import { computeMetrics, fmtPct, orgScore, scoreBand, withinGoal } from '../core/metrics'
-import { addMonths, monthLabel } from '../core/period'
-import { useScoped, useStore } from '../store'
+import { addMonths, monthLabel, parsePeriod } from '../core/period'
+import { useStore } from '../store'
 
 const AUTO_SECONDS = 15
 
+export type SlideId = 'cover' | 'numbers' | 'trend' | 'ranking' | 'radar' | 'fix' | 'test' | 'heat'
+
+export const SLIDES: { id: SlideId; label: string }[] = [
+  { id: 'cover', label: 'Capa' },
+  { id: 'numbers', label: 'Os números do período' },
+  { id: 'trend', label: 'Últimos 12 meses' },
+  { id: 'ranking', label: 'Classificação dos times' },
+  { id: 'radar', label: 'No radar' },
+  { id: 'fix', label: 'Tempo de correção' },
+  { id: 'test', label: 'Tempo em teste' },
+  { id: 'heat', label: 'Onde o produto é mais frágil' },
+]
+
+export interface PresentConfig {
+  title: string
+  periodId: string
+  teams: string[]
+  slides: SlideId[]
+  /** 0 = só avança manualmente */
+  autoSeconds: number
+}
+
+const KEY = 'quality-lens:presentation'
+
+/** Popup para escolher o que apresentar. Lembra a última escolha de título, slides e tempo. */
+export function PresentSetup({ onStart, onClose }: { onStart: (c: PresentConfig) => void; onClose: () => void }) {
+  const { options, period, squads, allSquads, settings } = useStore()
+  const [c, setC] = useState<PresentConfig>(() => {
+    let saved: Partial<PresentConfig> = {}
+    try { saved = JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { /* ignora */ }
+    return {
+      title: saved.title ?? 'Retrospectiva de qualidade',
+      periodId: period.id,
+      teams: squads.length === allSquads.length ? [] : squads,
+      slides: saved.slides?.length ? saved.slides : SLIDES.map(x => x.id),
+      autoSeconds: saved.autoSeconds ?? 0,
+    }
+  })
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v])
+  const start = () => {
+    localStorage.setItem(KEY, JSON.stringify({ title: c.title, slides: c.slides, autoSeconds: c.autoSeconds }))
+    onStart({ ...c, slides: SLIDES.map(x => x.id).filter(id => c.slides.includes(id)) })
+  }
+  return (
+    <dialog ref={ref} className="modal" onClose={onClose} onClick={e => e.target === ref.current && ref.current?.close()}>
+      <header>
+        <h2>Configurar apresentação</h2>
+        <button className="ghost" onClick={() => ref.current?.close()} aria-label="Fechar">✕</button>
+      </header>
+      <div className="modal-body">
+        <fieldset>
+          <legend className="mono">Conteúdo</legend>
+          <label className="field">
+            <span className="mono">Título da capa</span>
+            <input value={c.title} maxLength={60} onChange={e => setC({ ...c, title: e.target.value })} />
+          </label>
+          <label className="field">
+            <span className="mono">Período</span>
+            <select value={c.periodId} onChange={e => setC({ ...c, periodId: e.target.value })}>
+              {options.map(g => (
+                <optgroup key={g.year} label={g.year}>
+                  {g.options.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <div className="field">
+            <span className="mono">Times · nenhum marcado = todos</span>
+            <div className="check-list">
+              {allSquads.map(t => (
+                <label key={t} className="check"><input type="checkbox" checked={c.teams.includes(t)} onChange={() => setC({ ...c, teams: toggle(c.teams, t) })} /> {settings.squads[t] ?? t}</label>
+              ))}
+            </div>
+          </div>
+          <label className="field">
+            <span className="mono">Passar sozinho</span>
+            <select value={c.autoSeconds} onChange={e => setC({ ...c, autoSeconds: Number(e.target.value) })}>
+              <option value={0}>Não, eu passo os slides</option>
+              {[10, 15, 30, 60].map(n => <option key={n} value={n}>A cada {n} segundos</option>)}
+            </select>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend className="mono">Slides</legend>
+          <div className="check-list column">
+            {SLIDES.map(x => (
+              <label key={x.id} className="check"><input type="checkbox" checked={c.slides.includes(x.id)} onChange={() => setC({ ...c, slides: toggle(c.slides, x.id) })} /> {x.label}</label>
+            ))}
+          </div>
+          <div className="row">
+            <button className="link mono" onClick={() => setC({ ...c, slides: SLIDES.map(x => x.id) })}>marcar todos</button>
+          </div>
+        </fieldset>
+      </div>
+      <footer>
+        <span className="muted small">{c.slides.length} slide{c.slides.length === 1 ? '' : 's'} · setas para navegar · Esc para sair</span>
+        <span className="grow" />
+        <button className="ghost" onClick={() => ref.current?.close()}>Cancelar</button>
+        <button className="pill" disabled={!c.slides.length} onClick={start}>Começar</button>
+      </footer>
+    </dialog>
+  )
+}
+
 /** Tela cheia passando pelos principais números, para retrospectivas e reuniões. */
-export default function Presentation({ onExit }: { onExit: () => void }) {
-  const { period, settings, squads, issues } = useStore()
-  const scoped = useScoped()
+export default function Presentation({ config, onExit }: { config: PresentConfig; onExit: () => void }) {
+  const { settings, issues, allSquads } = useStore()
+  const period = parsePeriod(config.periodId)
+  const squads = useMemo(() => (config.teams.length ? config.teams : allSquads), [config.teams, allSquads])
+  const scoped = useMemo(() => issues.filter(x => squads.includes(x.squad)), [issues, squads])
   const g = goalsFor(settings, squads.length === 1 ? squads[0] : undefined)
   const root = useRef<HTMLDivElement>(null)
   const [i, setI] = useState(0)
-  const [auto, setAuto] = useState(false)
+  const [auto, setAuto] = useState(config.autoSeconds > 0)
+  const seconds = config.autoSeconds || AUTO_SECONDS
 
   const m = useMemo(() => computeMetrics(scoped, period.months), [scoped, period])
   const per = useMemo(() => squads.map(s => ({ s, m: computeMetrics(scoped.filter(x => x.squad === s), period.months) })), [squads, scoped, period])
@@ -32,18 +141,20 @@ export default function Presentation({ onExit }: { onExit: () => void }) {
   const marks = settings.milestones.filter(mk => trend.some(t => t.month === monthLabel(mk.month)))
   const teams = squads.map(s => settings.squads[s] ?? s).join(' · ')
 
-  const slides: { title: string; body: ReactNode }[] = [
+  const allSlides: { id: SlideId; title: string; body: ReactNode }[] = [
     {
+      id: 'cover',
       title: 'Capa',
       body: (
         <div className="slide-cover">
-          <span className="mono muted">Retrospectiva de qualidade · {teams}</span>
+          <span className="mono muted">{config.title || 'Retrospectiva de qualidade'} · {teams}</span>
           <h1>{period.label}, <span className="mark">em foco</span></h1>
           <p className="muted">Nota da organização: <strong className={`tone-${scoreBand(org.weighted).tone}`}>{org.weighted ?? 'n/d'}</strong> · {scoreBand(org.weighted).label}</p>
         </div>
       ),
     },
     {
+      id: 'numbers',
       title: 'Os números do período',
       body: (
         <div className="slide-kpis">
@@ -55,6 +166,7 @@ export default function Presentation({ onExit }: { onExit: () => void }) {
       ),
     },
     {
+      id: 'trend',
       title: 'Últimos 12 meses',
       body: (
         <ResponsiveContainer width="100%" height="100%">
@@ -74,6 +186,7 @@ export default function Presentation({ onExit }: { onExit: () => void }) {
       ),
     },
     {
+      id: 'ranking',
       title: 'Classificação dos times',
       body: (
         <ol className="slide-rank">
@@ -87,11 +200,12 @@ export default function Presentation({ onExit }: { onExit: () => void }) {
         </ol>
       ),
     },
-    { title: 'No radar', body: insights.length ? <InsightList insights={insights} /> : <p className="muted">Tudo tranquilo neste período.</p> },
-    { title: 'Tempo de correção', body: <div className="grid"><FixTimeCard issues={scoped} months={period.months} /></div> },
-    { title: 'Tempo em teste', body: <div className="grid"><TestTimeCard issues={scoped} months={period.months} /></div> },
-    { title: 'Onde o produto é mais frágil', body: <div className="grid"><HeatmapCard issues={scoped} months={period.months.length >= 6 ? period.months : Array.from({ length: 6 }, (_, k) => addMonths(last, k - 5))} /></div> },
+    { id: 'radar', title: 'No radar', body: insights.length ? <InsightList insights={insights} /> : <p className="muted">Tudo tranquilo neste período.</p> },
+    { id: 'fix', title: 'Tempo de correção', body: <div className="grid"><FixTimeCard issues={scoped} months={period.months} teams={squads} /></div> },
+    { id: 'test', title: 'Tempo em teste', body: <div className="grid"><TestTimeCard issues={scoped} months={period.months} teams={squads} /></div> },
+    { id: 'heat', title: 'Onde o produto é mais frágil', body: <div className="grid"><HeatmapCard issues={scoped} months={period.months.length >= 6 ? period.months : Array.from({ length: 6 }, (_, k) => addMonths(last, k - 5))} /></div> },
   ]
+  const slides = allSlides.filter(x => config.slides.includes(x.id))
   const n = slides.length
   const next = useCallback(() => setI(x => Math.min(n - 1, x + 1)), [n])
   const prev = useCallback(() => setI(x => Math.max(0, x - 1)), [])
@@ -120,9 +234,9 @@ export default function Presentation({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     if (!auto) return
-    const t = setTimeout(() => setI(x => (x + 1) % n), AUTO_SECONDS * 1000)
+    const t = setTimeout(() => setI(x => (x + 1) % n), seconds * 1000)
     return () => clearTimeout(t)
-  }, [auto, i, n])
+  }, [auto, i, n, seconds])
 
   return (
     <div className="presentation" ref={root}>
@@ -131,7 +245,7 @@ export default function Presentation({ onExit }: { onExit: () => void }) {
         <span className="mono muted">{i + 1} / {n}</span>
       </header>
       <section className="slide" key={i}>
-        {i > 0 && <h2>{slides[i].title}</h2>}
+        {slides[i].id !== 'cover' && <h2>{slides[i].title}</h2>}
         <div className="slide-body">{slides[i].body}</div>
       </section>
       <footer>
@@ -139,7 +253,7 @@ export default function Presentation({ onExit }: { onExit: () => void }) {
         <div className="dots">{slides.map((s, k) => <button key={s.title} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={s.title} />)}</div>
         <button className="ghost" onClick={next} disabled={i === n - 1} aria-label="Próximo slide">›</button>
         <span className="grow" />
-        <label className="check"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> passar sozinho ({AUTO_SECONDS}s)</label>
+        <label className="check"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> passar sozinho ({seconds}s)</label>
         <button className="ghost" onClick={onExit}>Sair (Esc)</button>
       </footer>
     </div>

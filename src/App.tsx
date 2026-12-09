@@ -6,7 +6,7 @@ import Flow from './views/Flow'
 import { Bugs, Deliveries } from './views/Lists'
 import Report from './views/Report'
 import Settings from './views/Settings'
-import Presentation from './views/Presentation'
+import Presentation, { PresentSetup, type PresentConfig } from './views/Presentation'
 
 const NAV: { id: View; label: string }[] = [
   { id: 'overview', label: 'Visão geral' },
@@ -38,8 +38,9 @@ function Shell() {
     localStorage.setItem('quality-lens:theme', theme)
   }, [theme])
 
-  const [presenting, setPresenting] = useState(false)
-  if (presenting) return <Presentation onExit={() => setPresenting(false)} />
+  const [setup, setSetup] = useState(false)
+  const [presenting, setPresenting] = useState<PresentConfig | null>(null)
+  if (presenting) return <Presentation config={presenting} onExit={() => setPresenting(null)} />
   const showFilters = view !== 'settings' && view !== 'report'
   const all = squads.length === allSquads.length
 
@@ -50,7 +51,7 @@ function Shell() {
         <nav>
           {NAV.map(n => <button key={n.id} className={view === n.id ? 'on' : ''} onClick={() => go(n.id)}>{n.label}</button>)}
         </nav>
-        <button className="pill small-pill" onClick={() => setPresenting(true)}>Apresentar</button>
+        <button className="pill small-pill" onClick={() => setSetup(true)}>Apresentar</button>
         <button className="ghost mono" onClick={() => setTheme(t => (t === 'dark' ? 'light' : 'dark'))} aria-label="Alternar tema">{theme === 'dark' ? '☀' : '☾'}</button>
       </header>
 
@@ -80,6 +81,7 @@ function Shell() {
         </div>
       )}
 
+      {setup && <PresentSetup onClose={() => setSetup(false)} onStart={c => { setSetup(false); setPresenting(c) }} />}
       <main>
         {view === 'overview' && <Overview />}
         {view === 'benchmark' && <Benchmark />}
