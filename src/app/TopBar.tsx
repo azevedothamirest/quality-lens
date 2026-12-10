@@ -1,3 +1,4 @@
+import { Logo } from '../components'
 import { useStore, useTheme } from '../state'
 import { sectionOf, SECTIONS } from './nav'
 
@@ -7,7 +8,7 @@ export function TopBar() {
   const current = sectionOf(view)
   return (
     <header className="topbar no-print">
-      <button className="brand mono" onClick={() => go('overview')}><span className="dot" /> Quality Lens</button>
+      <button className="brand mono" onClick={() => go('overview')}><Logo size={26} /> Quality Lens</button>
       <nav aria-label="Tópicos">
         {SECTIONS.map(s => (
           <button key={s.id} className={current?.id === s.id ? 'on' : ''} aria-current={current?.id === s.id ? 'page' : undefined} onClick={() => go(s.views[0].id)}>{s.label}</button>

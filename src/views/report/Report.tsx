@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, XAxis, YAxis } from 'recharts'
-import { chartColors, IssueTable, PageHeader, ScoreBadge } from '../../components'
+import { chartColors, IssueTable, Logo, PageHeader, ScoreBadge } from '../../components'
 import { generateInsights } from '../../core/insights'
 import { computeMetrics, fmtPct, orgScore, scoreBand, withinGoal, type Metrics } from '../../core/metrics'
 import { currentMonth, monthOf, parsePeriod, periodIdFor, type Period, type PeriodKind } from '../../core/period'
@@ -73,7 +73,7 @@ export function Report() {
             <span className="mono muted">Relatório de qualidade · {squads.length === allSquads.length ? 'todos os times' : squads.map(name).join(', ')}</span>
             <h1>{period.label}</h1>
           </div>
-          <div className="brand mono"><span className="dot" /> Quality Lens</div>
+          <div className="brand mono"><Logo size={28} /> Quality Lens</div>
         </header>
 
         <section className="report-kpis">

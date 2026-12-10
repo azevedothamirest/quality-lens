@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Quality Lens">
+  <title>Quality Lens</title>
+  <defs>
+    <radialGradient id="ql-bg" cx="35%" cy="28%" r="85%">
+      <stop offset="0" stop-color="#1e1636"/>
+      <stop offset="1" stop-color="#0b0a10"/>
+    </radialGradient>
+    <linearGradient id="ql-ring" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#d4c8ff"/>
+      <stop offset="0.5" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#22d760"/>
+    </linearGradient>
+    <linearGradient id="ql-handle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6ee7a0"/>
+      <stop offset="1" stop-color="#22d760"/>
+    </linearGradient>
+    <radialGradient id="ql-glass" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0.04"/>
+    </radialGradient>
+  </defs>
+  <!-- selo -->
+  <circle cx="64" cy="64" r="62" fill="url(#ql-bg)"/>
+  <circle cx="64" cy="64" r="57.5" fill="none" stroke="#a78bfa" stroke-opacity="0.2" stroke-width="1.5"/>
+  <!-- lente: o corpo do Q -->
+  <circle cx="56" cy="56" r="29" fill="url(#ql-glass)"/>
+  <circle cx="56" cy="56" r="17" fill="none" stroke="#a78bfa" stroke-opacity="0.22" stroke-width="1.5"/>
+  <circle cx="56" cy="56" r="29" fill="none" stroke="url(#ql-ring)" stroke-width="9"/>
+  <!-- reflexo no vidro -->
+  <path d="M39 51 A18 18 0 0 1 50 39" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- cabo da lupa: a perninha do Q atravessando o aro -->
+  <path d="M69 69 L97 97" stroke="#120e1f" stroke-width="17" stroke-linecap="round"/>
+  <path d="M69 69 L97 97" stroke="url(#ql-handle)" stroke-width="11" stroke-linecap="round"/>
+</svg>

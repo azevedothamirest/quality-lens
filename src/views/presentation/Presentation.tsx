@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { FixTimeCard, HeatmapCard, TestTimeCard } from '../../components'
+import { FixTimeCard, HeatmapCard, Logo, TestTimeCard } from '../../components'
 import { chartColors, InsightList, ScoreBadge, tooltipStyle } from '../../components'
 import { goalsFor } from '../../core/classify'
 import { generateInsights } from '../../core/insights'
@@ -135,7 +135,7 @@ export function Presentation({ config, onExit }: { config: PresentConfig; onExit
   return (
     <div className="presentation" ref={root}>
       <header>
-        <div className="brand mono"><span className="dot" /> Quality Lens</div>
+        <div className="brand mono"><Logo size={28} /> Quality Lens</div>
         <span className="mono muted">{i + 1} / {n}</span>
       </header>
       <section className="slide" key={i}>
