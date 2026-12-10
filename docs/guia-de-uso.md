@@ -245,7 +245,7 @@ Cada empresa chama as coisas de um jeito. Vá em **⚙ Ajustes → Leitura dos d
 
 Em **⚙ Ajustes → Metas e times**:
 
-1. **Nomes:** troque os códigos (`ABC`) pelos nomes dos times (`Pagamentos`, `Onboarding`…). O código vem do prefixo da chave (`ABC-123` → `ABC`).
+1. **Nomes:** troque os códigos (`ABC`) pelos nomes dos times (`Girassol`, `Lavanda`…). O código vem do prefixo da chave (`ABC-123` → `ABC`).
 2. **Metas gerais:** os padrões (retrabalho até 20%, bugs em produção até 10%, 1º ciclo de pelo menos 80%) são só ponto de partida.
 3. **Metas por time:** clique em **Metas** ao lado de um time para dar metas próprias. O que ficar vazio usa a meta geral.
 4. Clique em **Salvar configuração**.
