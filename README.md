@@ -1,28 +1,32 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="" width="72">
+<a href="https://azevedothamirest.github.io/quality-lens/"><img src="docs/img/banner.svg" alt="Quality Lens: a qualidade do seu time, em foco" width="100%"></a>
 
-# Quality Lens
+<br>
 
-### A qualidade do seu time, em foco.
+<a href="https://azevedothamirest.github.io/quality-lens/"><img src="https://img.shields.io/badge/%E2%96%B6%20%20Ver%20a%20demo%20online-a78bfa?style=for-the-badge&labelColor=0a0a0a" alt="Ver a demo online" height="38"></a>
 
-**Painel de qualidade de engenharia para times de QA.<br>Lê as issues do Jira, Trello ou Azure DevOps, transforma em indicadores por time e aponta sozinho onde vale olhar.**
+<br><br>
 
-[![CI](https://github.com/azevedothamirest/quality-lens/actions/workflows/ci.yml/badge.svg)](https://github.com/azevedothamirest/quality-lens/actions/workflows/ci.yml)
-![React](https://img.shields.io/badge/React%2019-1C1C1C?logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
-![Sem servidor](https://img.shields.io/badge/servidor-n%C3%A3o%20precisa-2ea44f)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-yellow)](LICENSE)
+[![Verificação](https://img.shields.io/github/actions/workflow/status/azevedothamirest/quality-lens/ci.yml?branch=main&label=testes&style=flat-square&labelColor=0a0a0a&color=22d760)](https://github.com/azevedothamirest/quality-lens/actions/workflows/ci.yml)
+![React 19](https://img.shields.io/badge/React-19-a78bfa?style=flat-square&labelColor=0a0a0a&logo=react&logoColor=a78bfa)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-a78bfa?style=flat-square&labelColor=0a0a0a&logo=typescript&logoColor=a78bfa)
+![Vite](https://img.shields.io/badge/Vite-build-a78bfa?style=flat-square&labelColor=0a0a0a&logo=vite&logoColor=a78bfa)
+![Sem servidor](https://img.shields.io/badge/servidor-n%C3%A3o%20precisa-22d760?style=flat-square&labelColor=0a0a0a)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22d760?style=flat-square&labelColor=0a0a0a)](LICENSE)
 
-### [▶ Ver a demo online](https://azevedothamirest.github.io/quality-lens/)
+<br>
 
-[O que faz](#-o-que-faz) ·
-[Princípios](#-princípios) ·
-[Começar](#-começar) ·
-[Seus dados](#-usando-seus-dados) ·
-[Métricas](docs/metricas.md) ·
+**Painel de qualidade de engenharia para times de QA.**<br>
+Lê as issues do Jira, Trello ou Azure DevOps, transforma em indicadores por time<br>e aponta sozinho onde vale olhar.
+
+<br>
+
+[O que faz](#-o-que-faz) &nbsp;·&nbsp;
+[Princípios](#-princípios) &nbsp;·&nbsp;
+[Começar](#-começar) &nbsp;·&nbsp;
+[Seus dados](#-usando-seus-dados) &nbsp;·&nbsp;
+[Métricas](docs/metricas.md) &nbsp;·&nbsp;
 [Arquitetura](docs/arquitetura.md)
 
 </div>
