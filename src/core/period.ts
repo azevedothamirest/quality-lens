@@ -71,12 +71,6 @@ function shiftId(id: string, by: number): string {
 /** Tamanho do período. */
 export type PeriodKind = 'month' | 'quarter' | 'half' | 'year'
 
-export const PERIOD_KINDS: { id: PeriodKind; label: string }[] = [
-  { id: 'month', label: 'Mês' },
-  { id: 'quarter', label: 'Trimestre' },
-  { id: 'half', label: 'Semestre' },
-  { id: 'year', label: 'Ano' },
-]
 
 export function kindOf(id: string): PeriodKind {
   if (/-Q\d$/.test(id)) return 'quarter'
