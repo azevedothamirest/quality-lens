@@ -27,7 +27,14 @@ export const SECTIONS: Section[] = [
       { id: 'deliveries', label: 'Entregas' },
     ],
   },
-  { id: 'reports', label: 'Relatórios', views: [{ id: 'report', label: 'Relatório do período' }] },
+  {
+    id: 'reports',
+    label: 'Relatórios',
+    views: [
+      { id: 'report', label: 'Relatório do período' },
+      { id: 'compare', label: 'Comparar períodos' },
+    ],
+  },
 ]
 
 export const sectionOf = (v: View) => SECTIONS.find(s => s.views.some(x => x.id === v))

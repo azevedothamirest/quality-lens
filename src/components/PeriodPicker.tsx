@@ -9,12 +9,11 @@ interface Props {
 
 /**
  * Período em dois passos: o tipo (mês, trimestre, semestre, ano) e qual deles.
- * As setas andam para o anterior/próximo; trocar o tipo mantém o mesmo momento.
+ * Trocar o tipo mantém o mesmo momento.
  */
 export function PeriodPicker({ value, months, onChange }: Props) {
   const kind = kindOf(value)
   const list = periodsOfKind(kind, months)
-  const idx = list.findIndex(p => p.id === value)
   const changeKind = (k: PeriodKind) => {
     const ref = parsePeriodEnd(value, months)
     const target = periodIdFor(k, ref)
@@ -29,11 +28,9 @@ export function PeriodPicker({ value, months, onChange }: Props) {
         ))}
       </div>
       <div className="period-step">
-        <button className="ghost" aria-label="Período anterior" disabled={idx < 0 || idx >= list.length - 1} onClick={() => onChange(list[idx + 1].id)}>‹</button>
         <select value={value} onChange={e => onChange(e.target.value)} aria-label="Período">
           {list.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <button className="ghost" aria-label="Próximo período" disabled={idx <= 0} onClick={() => onChange(list[idx - 1].id)}>›</button>
       </div>
     </div>
   )
