@@ -15,6 +15,7 @@ export function TopBar() {
         ))}
       </nav>
       {data.source === 'demo' && <span className="demo-tag" title="Você está vendo dados fictícios. Importe os seus em Ajustes.">demonstração</span>}
+      {data.source !== 'demo' && <span className="real-data no-print" title="Dados reais importados. Cuidado com prints e PDFs: compartilhe só por canais internos.">🔒 dados reais, não compartilhe</span>}
       <button className={view === 'settings' ? 'ghost icon on' : 'ghost icon'} onClick={() => go('settings')} aria-label="Ajustes" title="Ajustes">⚙</button>
       <button className="ghost icon mono" onClick={toggle} aria-label="Alternar tema" title="Alternar tema">{theme === 'dark' ? '☀' : '☾'}</button>
     </header>

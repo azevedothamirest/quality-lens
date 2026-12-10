@@ -12,6 +12,8 @@ export interface Store {
   settings: Settings
   setSettings: (s: Settings) => void
   replaceData: (raw: RawIssue[], source: Source) => void
+  /** Apaga dados, ajustes e marcos deste navegador e volta para a demonstração. */
+  eraseAll: () => void
   /** Todos os times presentes nos dados. */
   allSquads: string[]
   /** Times selecionados no filtro (todos, se nenhum). */

@@ -139,6 +139,13 @@ Tudo roda no GitHub a cada envio. Quando um teste de ponta a ponta falha, o rela
 > [!IMPORTANT]
 > As credenciais ficam só na sua máquina: o navegador nunca vê os tokens. Os três conectores calculam o tempo em teste pelo histórico de status (no Azure, ligue `AZURE_HISTORY=true`).
 
+### 🔒 Seus dados não saem da sua máquina
+
+- **Sem servidor:** o que você importa fica só no navegador; o link compartilhado leva apenas o período e os times.
+- **Aviso no topo:** com dados reais carregados, aparece *"🔒 dados reais, não compartilhe"*, para lembrar antes de um print ou PDF.
+- **Apagar meus dados:** em *Ajustes*, um botão apaga dados, nomes dos times, metas e marcos deste navegador.
+- **Nada vai para o Git:** `.env`, CSV, planilhas, PDFs e arquivos de exportação estão no `.gitignore`.
+
 Fórmulas e regras em detalhe: [docs/metricas.md](docs/metricas.md).
 
 ## 🗂️ Como o código está organizado

@@ -23,7 +23,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 export function Settings() {
   const [tab, setTab] = useState<Tab>('data')
-  const { settings, setSettings, data, replaceData, allSquads, issues } = useStore()
+  const { settings, setSettings, data, replaceData, eraseAll, allSquads, issues } = useStore()
   const [draft, setDraft] = useState<S>(settings)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'crit'; text: string } | null>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -67,6 +67,14 @@ export function Settings() {
             <input ref={file} type="file" accept=".csv,.json" hidden onChange={e => e.target.files?.[0] && onFile(e.target.files[0])} />
           </div>
           {msg && <p className={msg.tone === 'ok' ? 'up' : 'down'}>{msg.text}</p>}
+          <div className="erase">
+            <p className="small"><strong>Saindo da empresa ou trocando de computador?</strong> Apague tudo o que foi importado, os nomes dos times, as metas e os marcos deste navegador.</p>
+            <button className="danger-btn" onClick={() => {
+              if (!confirm('Apagar todos os dados, ajustes e marcos deste navegador? Isso não pode ser desfeito.')) return
+              eraseAll()
+              setMsg({ tone: 'ok', text: 'Tudo apagado. Você está vendo os dados de demonstração.' })
+            }}>Apagar meus dados</button>
+          </div>
           <details>
             <summary className="mono">Importar CSV do Jira</summary>
             <p className="small">No Jira, busque os itens (JQL), clique em <em>Exportar → CSV (todos os campos)</em> e importe aqui. Para conexão direta, veja Integrações ao lado.</p>

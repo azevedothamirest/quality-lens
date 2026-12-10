@@ -29,3 +29,12 @@ quality-lens-export.json
 # Playwright
 test-results/
 playwright-report/
+
+# Dados reais nunca entram no repositório (a demonstração é gerada no código)
+*.csv
+*.xlsx
+*.pdf
+*-export*.json
+export*.json
+dados/
+data/

@@ -41,3 +41,10 @@ export function mergeSettings(s: Partial<Settings>): Settings {
 }
 
 export const loadSettings = () => mergeSettings(load<Partial<Settings>>(STORAGE_KEYS.settings, () => ({})))
+
+/** Apaga tudo o que o app guardou neste navegador, menos a preferência de tema. */
+export function erase() {
+  for (const k of Object.keys(localStorage)) {
+    if (k.startsWith('quality-lens:') && k !== STORAGE_KEYS.theme) localStorage.removeItem(k)
+  }
+}

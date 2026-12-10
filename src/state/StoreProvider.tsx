@@ -5,7 +5,7 @@ import type { Drill } from '../core/insights'
 import { currentMonth, kindOf, monthOf, parsePeriod, periodsOfKind } from '../core/period'
 import type { Settings } from '../core/types'
 import { StoreContext, type Store } from './context'
-import { load, loadSettings, save, STORAGE_KEYS, type StoredData } from './storage'
+import { erase, load, loadSettings, save, STORAGE_KEYS, type StoredData } from './storage'
 import { buildHash, parseHash, type View } from './url'
 
 const demoData = (): StoredData => ({ raw: demoIssues(), source: 'demo', importedAt: new Date().toISOString() })
@@ -72,6 +72,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       save(STORAGE_KEYS.settings, s)
     },
     replaceData: (raw, source) => setData({ raw, source, importedAt: new Date().toISOString() }),
+    eraseAll: () => {
+      erase()
+      setData(demoData())
+      setSettingsState(loadSettings())
+      setSquads([])
+    },
     allSquads,
     squads,
     setSquads,
