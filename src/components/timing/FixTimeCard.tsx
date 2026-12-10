@@ -29,7 +29,7 @@ export function FixTimeCard({ issues, months, teams }: { issues: Issue[]; months
         <div><span className="mono muted">90% corrigidos até</span><strong>{fmtDays(all.p90)}</strong></div>
       </div>
       {rows.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela (role para o lado se precisar)">
           <table><StatHead first={by === 'priority' ? 'Gravidade' : 'Time'} /><tbody>{page.items.map(r => <StatRow key={r.label} label={r.label} s={r.s} />)}</tbody></table>
         </div>
       ) : <p className="muted">Nenhum bug resolvido no período.</p>}

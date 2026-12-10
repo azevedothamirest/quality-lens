@@ -29,6 +29,14 @@ interface Profile { prefix: string; perMonth: number; internal: number; external
  * Gera 14 meses de dados fictícios para 3 squads com perfis diferentes:
  * uma estável e boa, uma melhorando, uma piorando — para que os insights tenham o que contar.
  */
+/** Sprint de 2 semanas e versão mensal, a partir da data de conclusão. */
+function cycleOf(d: Date): { sprint: string; release: string } {
+  const y = d.getUTCFullYear()
+  const day = Math.floor((d.getTime() - Date.UTC(y, 0, 1)) / 86_400_000)
+  const yy = String(y).slice(2)
+  return { sprint: `Sprint ${yy}.${String(Math.floor(day / 14) + 1).padStart(2, '0')}`, release: `v${yy}.${d.getUTCMonth() + 1}` }
+}
+
 export function demoIssues(today = new Date()): RawIssue[] {
   const r = rng(42)
   const pick = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)]
@@ -70,6 +78,7 @@ export function demoIssues(today = new Date()): RawIssue[] {
           key, type: r() < 0.7 ? 'Story' : 'Task', title: pick(FEATURES), status,
           priority: pick(['High', 'Medium', 'Medium', 'Low']),
           created: iso(created), resolved: resolved && iso(resolved), epicKey: epic, components: comps, testDays,
+          ...(resolved ? cycleOf(resolved) : {}),
           testSince: status === 'Em Teste' ? iso(new Date(today.getTime() - r() * 15 * 86_400_000)) : undefined,
         })
         // bugs internos (encontrados pelo QA antes de entregar)

@@ -53,3 +53,7 @@ npm run check   # lint + tipos + testes
 ```
 
 O GitHub roda a mesma verificação (e o build) a cada envio para `main` e em cada pull request.
+
+## Testes de ponta a ponta
+
+`e2e/` tem os testes do Playwright (`npm run test:e2e`). Eles sobem o build com `vite preview`, rodam em dois perfis (computador e celular) e passam cada tela pelo axe (WCAG 2.1 AA). Use papéis e nomes acessíveis nos seletores (`getByRole`), não classes: se o teste não acha o elemento pelo nome, um leitor de tela também não acha.

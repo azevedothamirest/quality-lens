@@ -16,7 +16,7 @@ export function HeatmapCard({ issues, months }: { issues: Issue[]; months: Month
   return (
     <Card title="Onde o produto é mais frágil" right={<Segmented value={by} onChange={setBy} options={[{ id: 'component', label: 'Por componente' }, { id: 'epic', label: 'Por épico' }]} />}>
       {map.rows.length ? (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela (role para o lado se precisar)">
           <table className="heat">
             <thead className="mono"><tr><th>{by === 'epic' ? 'Épico' : 'Componente'}</th>{shownMonths.map(m => <th key={m}>{monthLabel(m)}</th>)}<th>Total</th></tr></thead>
             <tbody>

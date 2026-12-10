@@ -53,7 +53,7 @@ export function Report() {
       <div className="report-controls no-print">
         <PageHeader title="Relatório do período" description="Um resumo pronto para imprimir ou salvar em PDF." />
         <div className="toolbar">
-          <select value={kind} onChange={e => setKind(e.target.value as Kind)}>
+          <select aria-label="Tipo de período" value={kind} onChange={e => setKind(e.target.value as Kind)}>
             <option value="month">Mensal</option><option value="quarter">Trimestral</option><option value="half">Semestral</option><option value="year">Anual</option>
           </select>
           <input type="month" value={ref.slice(0, 7)} onChange={e => e.target.value && setRef(e.target.value)} aria-label="Mês de referência" />
@@ -68,6 +68,14 @@ export function Report() {
       </div>
 
       <article className="report">
+        <section className="report-cover print-only" aria-hidden>
+          <Logo size={96} />
+          <span className="report-cover-brand">Quality Lens</span>
+          <h1>Relatório de qualidade</h1>
+          <p className="report-cover-period">{period.label}</p>
+          <p>{squads.length === allSquads.length ? 'Todos os times' : squads.map(name).join(' · ')}</p>
+          <footer>Gerado em {generatedAt}</footer>
+        </section>
         <header className="report-head">
           <div>
             <span className="mono muted">Relatório de qualidade · {squads.length === allSquads.length ? 'todos os times' : squads.map(name).join(', ')}</span>

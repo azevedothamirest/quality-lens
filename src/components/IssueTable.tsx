@@ -10,7 +10,7 @@ export function IssueTable({ issues, showKind, empty = 'Nada por aqui.' }: { iss
   if (!issues.length) return <p className="muted">{empty}</p>
   return (
     <>
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela (role para o lado se precisar)">
       <table>
         <thead className="mono">
           <tr>

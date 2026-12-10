@@ -25,3 +25,7 @@ dist-ssr
 
 .env
 quality-lens-export.json
+
+# Playwright
+test-results/
+playwright-report/

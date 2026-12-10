@@ -19,6 +19,8 @@ const COLUMNS: Record<keyof Omit<RawIssue, 'labels'> | 'labels', string[]> = {
   testSince: ['test since', 'em teste desde'],
   components: ['component/s', 'components', 'component', 'componente', 'componentes'],
   testDays: ['dias em teste', 'tempo em teste', 'test days', 'time in test'],
+  sprint: ['sprint', 'iteração', 'iteracao', 'iteration path'],
+  release: ['fix version/s', 'fix versions', 'fix version', 'versão', 'versao', 'release'],
 }
 
 export interface CsvResult {
@@ -90,6 +92,8 @@ export function parseCsv(text: string): CsvResult {
       testSince: parseDate(get(row, 'testSince')),
       components: idx('components').map(i => row[i]?.trim()).filter(Boolean),
       testDays: toNumber(get(row, 'testDays')),
+      sprint: get(row, 'sprint'),
+      release: get(row, 'release'),
     })
   })
   return { issues, errors, missing: [] }

@@ -56,6 +56,8 @@ export function mapCard(card, { prefix, lists, actions = [], isTest = testMatche
     epicKey: labels.find(l => /^[ée]pico:/i.test(l))?.replace(/^[ée]pico:/i, '').trim(),
     testSince: t.testSince,
     testDays: t.testDays,
+    sprint: labels.find(l => /^sprint:/i.test(l))?.slice(7).trim(),
+    release: labels.find(l => /^vers[ãa]o:/i.test(l))?.replace(/^vers[ãa]o:/i, '').trim(),
   }
 }
 

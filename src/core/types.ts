@@ -24,6 +24,10 @@ export interface Issue {
   components: string[]
   /** Dias somados na etapa de teste (entregas concluídas). */
   testDays?: number
+  /** Sprint (ou iteração) em que o item foi feito. */
+  sprint?: string
+  /** Versão em que o item foi lançado. */
+  release?: string
 }
 
 /** Linha crua vinda da importação, antes de classificar. */
@@ -41,6 +45,8 @@ export interface RawIssue {
   testSince?: string
   components?: string[]
   testDays?: number
+  sprint?: string
+  release?: string
 }
 
 export interface Goals {

@@ -11,7 +11,10 @@ import type { PresentConfig } from '../views/presentation/config'
 import { Presentation } from '../views/presentation/Presentation'
 import { PresentSetup } from '../views/presentation/PresentSetup'
 import { Report } from '../views/report/Report'
+import { Cycles } from '../views/cycles/Cycles'
+import { FirstSteps } from '../views/overview/FirstSteps'
 import { Settings } from '../views/settings/Settings'
+import { Trend } from '../views/trend/Trend'
 import { Filters } from './Filters'
 import { Footer } from './Footer'
 import { sectionOf } from './nav'
@@ -20,6 +23,9 @@ import { TopBar } from './TopBar'
 
 const SCREENS: Record<View, ComponentType> = {
   overview: Overview,
+  trend: Trend,
+  start: FirstSteps,
+  cycles: Cycles,
   benchmark: Alerts,
   flow: Flow,
   deliveries: Deliveries,
@@ -31,7 +37,7 @@ const SCREENS: Record<View, ComponentType> = {
 }
 
 /** Telas com filtro de período e times no topo (Relatórios e Ajustes têm os seus). */
-const WITH_FILTERS = new Set<View>(['overview', 'benchmark', 'bugs', 'teams', 'flow', 'deliveries'])
+const WITH_FILTERS = new Set<View>(['overview', 'trend', 'start', 'benchmark', 'bugs', 'teams', 'flow', 'deliveries'])
 
 function Shell() {
   const { view } = useStore()

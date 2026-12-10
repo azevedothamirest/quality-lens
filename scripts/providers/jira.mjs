@@ -12,7 +12,7 @@ export const name = 'Jira'
 export const required = ['JIRA_BASE_URL', 'JIRA_EMAIL', 'JIRA_API_TOKEN', 'JIRA_JQL']
 
 /** Converte uma issue da API para o formato do Quality Lens. Exportada para teste. */
-export function mapIssue(it, { epicField, isTest, now } = {}) {
+export function mapIssue(it, { epicField, sprintField = 'customfield_10020', isTest, now } = {}) {
   const f = it.fields
   const parent = f.parent
   const parentIsEpic = /epic|épico/i.test(parent?.fields?.issuetype?.name ?? '')
@@ -33,13 +33,20 @@ export function mapIssue(it, { epicField, isTest, now } = {}) {
     components: (f.components ?? []).map(c => c.name),
     testSince: t.testSince,
     testDays: t.testDays,
+    sprint: sprintName(f[sprintField]),
+    release: (f.fixVersions ?? []).map(v => v.name).at(-1),
   }
+}
+
+/** O campo de sprint do Jira é uma lista; vale a última sprint em que o item esteve. */
+function sprintName(v) {
+  return Array.isArray(v) && v.length ? v.at(-1).name : undefined
 }
 
 export async function fetchIssues(env, log) {
   requireEnv(env, required, name)
   const headers = { Authorization: basicAuth(env.JIRA_EMAIL, env.JIRA_API_TOKEN), Accept: 'application/json', 'Content-Type': 'application/json' }
-  const fields = ['summary', 'issuetype', 'status', 'priority', 'created', 'resolutiondate', 'parent', 'labels', 'components', env.JIRA_EPIC_FIELD].filter(Boolean)
+  const fields = ['summary', 'issuetype', 'status', 'priority', 'created', 'resolutiondate', 'parent', 'labels', 'components', 'fixVersions', env.JIRA_SPRINT_FIELD || 'customfield_10020', env.JIRA_EPIC_FIELD].filter(Boolean)
   const isTest = testMatcher(env)
   const out = []
   let nextPageToken
@@ -49,7 +56,7 @@ export async function fetchIssues(env, log) {
       headers,
       body: JSON.stringify({ jql: env.JIRA_JQL, fields, expand: 'changelog', maxResults: 100, nextPageToken }),
     })
-    out.push(...page.issues.map(it => mapIssue(it, { epicField: env.JIRA_EPIC_FIELD, isTest })))
+    out.push(...page.issues.map(it => mapIssue(it, { epicField: env.JIRA_EPIC_FIELD, sprintField: env.JIRA_SPRINT_FIELD || undefined, isTest })))
     log(`${out.length} itens…`)
     nextPageToken = page.nextPageToken
   } while (nextPageToken)

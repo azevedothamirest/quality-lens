@@ -9,7 +9,15 @@ export interface Section {
 
 /** Menu principal: tópicos no topo, sub-abas logo abaixo. Ajustes fica na engrenagem. */
 export const SECTIONS: Section[] = [
-  { id: 'panel', label: 'Painel', views: [{ id: 'overview', label: 'Visão geral' }] },
+  {
+    id: 'panel',
+    label: 'Painel',
+    views: [
+      { id: 'overview', label: 'Visão geral' },
+      { id: 'trend', label: 'Tendência' },
+      { id: 'start', label: 'Primeiros passos' },
+    ],
+  },
   {
     id: 'quality',
     label: 'Qualidade',
@@ -25,6 +33,7 @@ export const SECTIONS: Section[] = [
     views: [
       { id: 'flow', label: 'Fluxo' },
       { id: 'deliveries', label: 'Entregas' },
+      { id: 'cycles', label: 'Sprints e versões' },
     ],
   },
   {

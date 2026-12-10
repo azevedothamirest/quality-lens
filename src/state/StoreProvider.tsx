@@ -12,7 +12,11 @@ const demoData = (): StoredData => ({ raw: demoIssues(), source: 'demo', importe
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(() => parseHash(location.hash))
-  const [data, setData] = useState<StoredData>(() => load(STORAGE_KEYS.data, demoData))
+  const [data, setData] = useState<StoredData>(() => {
+    // A demonstração é sempre gerada de novo: datas atuais e campos novos sem limpar o navegador.
+    const saved = load(STORAGE_KEYS.data, demoData)
+    return saved.source === 'demo' ? demoData() : saved
+  })
   const [settings, setSettingsState] = useState<Settings>(loadSettings)
   const [view, setView] = useState<View>(initial.view)
   const [drill, setDrill] = useState<Drill | null>(null)

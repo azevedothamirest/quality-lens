@@ -72,6 +72,8 @@ export function classify(raw: RawIssue, settings: Settings): Issue {
     testSince: stage === 'test' ? raw.testSince : undefined,
     components: (raw.components ?? []).filter(Boolean),
     testDays: raw.testDays,
+    sprint: raw.sprint?.trim() || undefined,
+    release: raw.release?.trim() || undefined,
   }
 }
 

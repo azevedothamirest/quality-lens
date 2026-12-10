@@ -22,7 +22,7 @@ export function Teams() {
       <PageHeader title="Times" description="Classificação pela nota de qualidade e cada métrica contra a meta." context={period.label} />
       <div className="grid">
         <Card title="Classificação por nota" span={8} right={<span className="mono muted small">org. ponderada {org.weighted ?? 'n/d'} · simples {org.simple ?? 'n/d'}</span>}>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela (role para o lado se precisar)">
             <table>
               <thead className="mono"><tr><th>#</th><th>Time</th><th>Entregas</th><th>Bugs int.</th><th>Rejeição</th><th>Bugs ext.</th><th>Taxa ext.</th><th>1º ciclo</th><th>Nota</th></tr></thead>
               <tbody>

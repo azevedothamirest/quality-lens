@@ -38,19 +38,41 @@ Lê as issues do Jira, Trello ou Azure DevOps, transforma em indicadores por tim
 
 ## ✨ O que faz
 
-| | Tela | O que mostra |
-|---|---|---|
-| 📈 | **Visão geral** | Entregas, % de rejeição, % de bugs externos e nota da organização, comparados ao período anterior, com tendência de 12 meses |
-| 🚨 | **Alertas** | Ranking por time e **13 regras automáticas** (críticas, de atenção e positivas), cada uma com atalho para os itens que a geraram |
-| 🔄 | **Fluxo** | Pipeline a fazer → desenvolvimento → teste → concluído, sprint completion, flow efficiency, 1º ciclo de QA, fila de teste parada e tempo em teste (média, pior caso e quanto do ciclo vai para o QA) |
-| 📦 | **Entregas** | Tabela com busca e filtros por etapa e "com bugs" |
-| 🐞 | **Ocorrências** | Bugs internos e externos com a origem, tempo de correção por gravidade e por time, e mapa de calor por componente ou épico |
-| 📑 | **Relatórios** | Mensal, trimestral, semestral ou anual, de um ou vários times, exportado em PDF pela impressão do navegador |
-| ⚙️ | **Configuração** | Importação, metas, nomes dos times e regras de leitura do Jira (tipos, status, etiquetas), tudo pela tela |
+O app é dividido em **4 tópicos**, cada um com suas sub-áreas:
+
+### 📊 Painel
+| Tela | O que mostra |
+|---|---|
+| **Visão geral** | Entregas, retrabalho, bugs em produção e nota da organização, comparados ao período anterior, com 12 meses de histórico e marcos anotados |
+| **Tendência** | Para onde cada indicador vai se o ritmo dos últimos 6 meses continuar: *"nesse ritmo, bate a meta em março"*, com a projeção tracejada no gráfico |
+| **Primeiros passos** | Roteiro para quem chegou agora: o time que mais precisa de ajuda, o indicador mais longe da meta, o alerta mais grave e combinar metas. Dá para marcar o que já viu |
+
+### 🎯 Qualidade
+| Tela | O que mostra |
+|---|---|
+| **Alertas** | **13 regras automáticas** (críticas, de atenção e positivas), cada uma com sugestão e atalho para os itens que a geraram |
+| **Ocorrências** | Bugs internos e em produção, tempo de correção por gravidade e por time, mapa de calor por componente ou épico |
+| **Times** | Ranking pela nota de qualidade e cada métrica contra a meta do time |
+
+### 📦 Entregas
+| Tela | O que mostra |
+|---|---|
+| **Fluxo** | A fazer → desenvolvimento → teste → concluído, eficiência do fluxo, aprovação no 1º ciclo, fila de teste parada e tempo em teste |
+| **Entregas** | Tabela com busca e filtros por etapa e "com bugs" |
+| **Sprints e versões** | A mesma leitura de qualidade recortada por sprint ou por versão lançada |
+
+### 📑 Relatórios
+| Tela | O que mostra |
+|---|---|
+| **Relatório do período** | Mensal, trimestral, semestral ou anual, de um ou vários times, em **PDF com capa e cores da marca** |
+| **Comparar períodos** | Dois períodos lado a lado, indicador por indicador, com o que melhorou e o que piorou |
 
 E ainda:
+- 🗓️ **Filtro de período compacto**: escolha o ano e depois o mês, trimestre ou semestre daquele ano.
 - 🎬 **Modo apresentação**: tela cheia passando pelos números, ideal para retrospectivas.
 - 🔗 **Compartilhar por link**: o período e os times escolhidos ficam na URL.
+- 🌗 **Tema claro e escuro**, com contraste acima de 4,5:1 nos dois, e layout para celular.
+- ⚙️ **Ajustes pela tela**: importação, integrações, metas gerais e por time, nomes dos times, regras de leitura e marcos.
 
 ## ⚙️ Como funciona
 
@@ -86,8 +108,21 @@ Abra <http://localhost:5173>. O app abre com **dados de demonstração** (times 
 | Comando | O que faz |
 |---|---|
 | `npm test` | Testes das regras de negócio (Vitest) |
+| `npm run test:e2e` | Testes de ponta a ponta e de acessibilidade (Playwright + axe), no computador e no celular |
 | `npm run check` | Lint + tipos + testes, o mesmo que roda no GitHub |
 | `npm run build` | Build de produção em `dist/` |
+
+## 🧪 Qualidade do próprio projeto
+
+Um painel de QA precisa ser testado como um produto de verdade:
+
+| Camada | Ferramenta | O que cobre |
+|---|---|---|
+| **Regras de negócio** | Vitest | Fórmulas, alertas, tendência, sprints, importação de CSV e dos conectores |
+| **Ponta a ponta** | Playwright | Navegação, filtros, links compartilhados, popups, importação, apresentação e as telas novas, no **computador e no celular** |
+| **Acessibilidade** | axe-core | Todas as telas, tema claro e popups contra **WCAG 2.1 AA** (contraste, rótulos, teclado) |
+
+Tudo roda no GitHub a cada envio. Quando um teste de ponta a ponta falha, o relatório do Playwright fica disponível para download na execução.
 
 ## 📥 Usando seus dados
 
@@ -97,9 +132,9 @@ Abra <http://localhost:5173>. O app abre com **dados de demonstração** (times 
 
 | Ferramenta | Comando | Como os dados são lidos |
 |---|---|---|
-| <img src="https://cdn.simpleicons.org/jira/2684FF" width="14"> **Jira Cloud** | `npm run sync:jira` | projeto → time; tipo, status e prioridade do Jira; pai/épico → origem; componentes |
-| <img src="https://cdn.simpleicons.org/trello/0052CC" width="14"> **Trello** | `npm run sync:trello` | quadro → time; coluna → status; etiquetas `bug`, `bug interno`, `alta`, `comp:Nome`, `épico:Nome` |
-| <img src="https://cdn.simpleicons.org/azuredevops/0078D7" width="14"> **Azure DevOps** | `npm run sync:azure` | caminho de área → time e componente; severidade/prioridade; pai Épico/Feature → épico |
+| <img src="https://cdn.simpleicons.org/jira/2684FF" width="14"> **Jira Cloud** | `npm run sync:jira` | projeto → time; tipo, status e prioridade do Jira; pai/épico → origem; componentes; sprint e *Fix version* |
+| <img src="https://cdn.simpleicons.org/trello/0052CC" width="14"> **Trello** | `npm run sync:trello` | quadro → time; coluna → status; etiquetas `bug`, `bug interno`, `alta`, `comp:Nome`, `épico:Nome`, `sprint:Nome`, `versão:Nome` |
+| <img src="https://cdn.simpleicons.org/azuredevops/0078D7" width="14"> **Azure DevOps** | `npm run sync:azure` | caminho de área → time e componente; severidade/prioridade; pai Épico/Feature → épico; iteração → sprint |
 
 > [!IMPORTANT]
 > As credenciais ficam só na sua máquina: o navegador nunca vê os tokens. Os três conectores calculam o tempo em teste pelo histórico de status (no Azure, ligue `AZURE_HISTORY=true`).
@@ -123,7 +158,7 @@ Detalhes e convenções em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## 🧰 Stack
 
-React 19 · TypeScript · Vite · Recharts · PapaParse · Vitest · oxlint
+React 19 · TypeScript · Vite · Recharts · PapaParse · Vitest · Playwright · axe-core · oxlint
 
 ---
 

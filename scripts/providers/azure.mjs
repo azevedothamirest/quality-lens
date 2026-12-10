@@ -16,7 +16,7 @@ export const name = 'Azure DevOps'
 export const required = ['AZURE_ORG', 'AZURE_PROJECT', 'AZURE_PAT']
 
 const FIELDS = [
-  'System.Id', 'System.WorkItemType', 'System.Title', 'System.State', 'System.CreatedDate', 'System.Tags', 'System.AreaPath',
+  'System.Id', 'System.WorkItemType', 'System.Title', 'System.State', 'System.CreatedDate', 'System.Tags', 'System.AreaPath', 'System.IterationPath',
   'System.Parent', 'Microsoft.VSTS.Common.ClosedDate', 'Microsoft.VSTS.Common.ResolvedDate', 'Microsoft.VSTS.Common.Priority',
   'Microsoft.VSTS.Common.Severity', 'Microsoft.VSTS.Common.StateChangeDate',
 ]
@@ -70,6 +70,7 @@ export function mapWorkItem(wi, { teams = [], parents = new Map(), moves = [], i
     components: area.length > 2 ? [area.at(-1)] : [],
     testSince: t.testSince,
     testDays: t.testDays,
+    sprint: (f['System.IterationPath'] ?? '').split('\\').length > 1 ? f['System.IterationPath'].split('\\').at(-1) : undefined,
   }
 }
 

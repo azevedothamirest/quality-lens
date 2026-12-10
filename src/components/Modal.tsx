@@ -22,7 +22,7 @@ export function Modal({ title, intro, size = 'md', onClose, children, footer }: 
     <dialog ref={setDialog} className={size === 'sm' ? 'modal modal-sm' : 'modal'} onClose={onClose} onClick={e => e.target === e.currentTarget && close()}>
       <header>
         <h2>{title}</h2>
-        <button className="ghost" onClick={close} aria-label="Fechar">✕</button>
+        <button className="ghost" onClick={close} aria-label="Fechar janela">✕</button>
       </header>
       {intro && <p className="muted small">{intro}</p>}
       {children}

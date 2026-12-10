@@ -80,7 +80,7 @@ export function Compare() {
         </Card>
 
         <Card title="Indicadores" span={8}>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela (role para o lado se precisar)">
             <table>
               <thead className="mono"><tr><th>Indicador</th><th>{a.label}</th><th>{b.label}</th><th>Variação</th></tr></thead>
               <tbody>
@@ -98,7 +98,7 @@ export function Compare() {
         </Card>
 
         <Card title="Nota por time" span={4}>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela (role para o lado se precisar)">
             <table>
               <thead className="mono"><tr><th>Time</th><th>Antes</th><th>Depois</th><th /></tr></thead>
               <tbody>

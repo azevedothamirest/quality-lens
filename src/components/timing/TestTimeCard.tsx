@@ -24,7 +24,7 @@ export function TestTimeCard({ issues, months, teams }: { issues: Issue[]; month
             <div><span className="mono muted">Parte do ciclo em teste</span><strong>{share === null ? 'n/d' : `${Math.round(share)}%`}</strong></div>
           </div>
           {verdict && <p className="muted small">{verdict}</p>}
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela (role para o lado se precisar)">
             <table>
               <thead className="mono"><tr><th>Time</th><th>Entregas</th><th>Média</th><th>Mediana</th><th>Pior caso</th><th>% do ciclo</th></tr></thead>
               <tbody>{page.items.map(r => (
