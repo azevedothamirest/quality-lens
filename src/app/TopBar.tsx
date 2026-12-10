@@ -1,17 +1,20 @@
 import { useStore, useTheme } from '../state'
-import { NAV } from './nav'
+import { sectionOf, SECTIONS } from './nav'
 
-export function TopBar({ onPresent }: { onPresent: () => void }) {
+export function TopBar() {
   const { view, go } = useStore()
   const { theme, toggle } = useTheme()
+  const current = sectionOf(view)
   return (
     <header className="topbar no-print">
       <button className="brand mono" onClick={() => go('overview')}><span className="dot" /> Quality Lens</button>
-      <nav>
-        {NAV.map(n => <button key={n.id} className={view === n.id ? 'on' : ''} onClick={() => go(n.id)}>{n.label}</button>)}
+      <nav aria-label="Tópicos">
+        {SECTIONS.map(s => (
+          <button key={s.id} className={current?.id === s.id ? 'on' : ''} aria-current={current?.id === s.id ? 'page' : undefined} onClick={() => go(s.views[0].id)}>{s.label}</button>
+        ))}
       </nav>
-      <button className="pill small-pill" onClick={onPresent}>Apresentar</button>
-      <button className="ghost mono" onClick={toggle} aria-label="Alternar tema">{theme === 'dark' ? '☀' : '☾'}</button>
+      <button className={view === 'settings' ? 'ghost icon on' : 'ghost icon'} onClick={() => go('settings')} aria-label="Ajustes" title="Ajustes">⚙</button>
+      <button className="ghost icon mono" onClick={toggle} aria-label="Alternar tema" title="Alternar tema">{theme === 'dark' ? '☀' : '☾'}</button>
     </header>
   )
 }

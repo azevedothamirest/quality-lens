@@ -1,7 +1,7 @@
 /** Telas do app. O id aparece na URL (#overview, #bugs…), então não deve mudar. */
-export type View = 'overview' | 'benchmark' | 'flow' | 'deliveries' | 'bugs' | 'report' | 'settings'
+export type View = 'overview' | 'benchmark' | 'bugs' | 'teams' | 'flow' | 'deliveries' | 'report' | 'settings'
 
-export const VIEWS: readonly View[] = ['overview', 'benchmark', 'flow', 'deliveries', 'bugs', 'report', 'settings']
+export const VIEWS: readonly View[] = ['overview', 'benchmark', 'bugs', 'teams', 'flow', 'deliveries', 'report', 'settings']
 
 export interface UrlState {
   view: View

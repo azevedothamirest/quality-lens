@@ -12,7 +12,17 @@ import { RulesModal } from './RulesModal'
 import { SUMMARY } from './rulesSummary'
 import { TeamGoalsModal } from './TeamGoalsModal'
 
+type Tab = 'data' | 'goals' | 'rules' | 'milestones'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'data', label: 'Dados e integrações' },
+  { id: 'goals', label: 'Metas e times' },
+  { id: 'rules', label: 'Leitura dos dados' },
+  { id: 'milestones', label: 'Marcos' },
+]
+
 export function Settings() {
+  const [tab, setTab] = useState<Tab>('data')
   const { settings, setSettings, data, replaceData, allSquads, issues } = useStore()
   const [draft, setDraft] = useState<S>(settings)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'crit'; text: string } | null>(null)
@@ -41,7 +51,16 @@ export function Settings() {
         <span className="mono muted">Configuração</span>
         <h1>Do <span className="mark">seu jeito</span></h1>
       </section>
+      <div className="subnav no-print">
+        <div className="subtabs" role="tablist" aria-label="Ajustes">
+          {TABS.map(t => (
+            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>
+          ))}
+        </div>
+      </div>
       <div className="grid">
+        {tab === 'data' && (
+          <>
         <Card title="Dados" span={6}>
           <p>Fonte atual: <strong>{SOURCE_LABEL[data.source]}</strong> · {data.raw.length} itens ({issues.length} reconhecidos) · {new Date(data.importedAt).toLocaleString('pt-BR')}</p>
           <p className="muted small">Tudo fica no seu navegador. Nada é enviado para servidor nenhum.</p>
@@ -53,10 +72,15 @@ export function Settings() {
           {msg && <p className={msg.tone === 'ok' ? 'up' : 'down'}>{msg.text}</p>}
           <details>
             <summary className="mono">Importar CSV do Jira</summary>
-            <p className="small">No Jira, busque os itens (JQL), clique em <em>Exportar → CSV (todos os campos)</em> e importe aqui. Para conexão direta, veja Integrações abaixo.</p>
+            <p className="small">No Jira, busque os itens (JQL), clique em <em>Exportar → CSV (todos os campos)</em> e importe aqui. Para conexão direta, veja Integrações ao lado.</p>
           </details>
         </Card>
 
+        <IntegrationsCard current={data.source} importedAt={data.importedAt} onImport={() => file.current?.click()} />
+          </>
+        )}
+        {tab === 'goals' && (
+          <>
         <Card title="Metas" span={6}>
           <div className="form-grid">
             {([['rejection', '% Rejeição máx.'], ['external', '% Bugs externos máx.'], ['firstPass', '1º ciclo de QA mín. %'], ['agingDays', 'Alerta de fila em teste (dias)']] as [keyof Goals, string][]).map(([k, l]) => (
@@ -83,6 +107,9 @@ export function Settings() {
           {squadPage.pager}
         </Card>
 
+          </>
+        )}
+        {tab === 'rules' && (
         <Card title="Como ler o seu Jira" span={6} right={<button className="ghost small" onClick={() => setRulesOpen(true)}>Editar regras</button>}>
           <dl className="rules-summary">
             {SUMMARY.map(([label, get]) => {
@@ -91,14 +118,16 @@ export function Settings() {
             })}
           </dl>
         </Card>
-        <IntegrationsCard current={data.source} importedAt={data.importedAt} onImport={() => file.current?.click()} />
+        )}
+        {tab === 'milestones' && (
         <MilestonesCard milestones={settings.milestones} onChange={milestones => saveNow({ ...settings, milestones })} />
+        )}
       </div>
-      <div className="savebar">
+      {tab === 'goals' && <div className="savebar">
         <button className="ghost" onClick={() => setDraft(defaultSettings)}>Restaurar padrões</button>
         <button className="ghost" disabled={!dirty} onClick={() => setDraft(settings)}>Descartar</button>
         <button className="pill" disabled={!dirty} onClick={() => setSettings(draft)}>Salvar configuração</button>
-      </div>
+      </div>}
       {goalsFor && (
         <TeamGoalsModal
           name={settings.squads[goalsFor] ?? goalsFor}

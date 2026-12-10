@@ -54,3 +54,16 @@ select option, select optgroup { background: var(--bg); }
 .period-step { display: flex; align-items: center; gap: 4px; }
 .period-step select { min-width: 110px; }
 .period-step .ghost { padding: 6px 10px; }
+
+/* sub-abas do tópico */
+.subnav { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.subtabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; border-bottom: 1px solid var(--border); }
+.subtabs button { background: none; border: 0; padding: 8px 12px; color: var(--muted); font-size: 14px; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.subtabs button:hover { color: var(--fg); }
+.subtabs button.on { color: var(--fg); border-bottom-color: var(--green); font-weight: 600; }
+.topbar .icon { padding: 6px 10px; }
+.topbar .icon.on { color: var(--green); }
+@media (max-width: 900px) {
+  .topbar { gap: 8px; }
+  .topbar .brand { font-size: 0; letter-spacing: 0; }
+}

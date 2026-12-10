@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from 'react'
 import { StoreProvider, useStore, type View } from '../state'
 import { Alerts } from '../views/alerts/Alerts'
+import { Teams } from '../views/alerts/Teams'
 import { Flow } from '../views/flow/Flow'
 import { Bugs } from '../views/lists/Bugs'
 import { Deliveries } from '../views/lists/Deliveries'
@@ -12,6 +13,7 @@ import { Report } from '../views/report/Report'
 import { Settings } from '../views/settings/Settings'
 import { Filters } from './Filters'
 import { Footer } from './Footer'
+import { SubNav } from './SubNav'
 import { TopBar } from './TopBar'
 
 const SCREENS: Record<View, ComponentType> = {
@@ -20,12 +22,13 @@ const SCREENS: Record<View, ComponentType> = {
   flow: Flow,
   deliveries: Deliveries,
   bugs: Bugs,
+  teams: Teams,
   report: Report,
   settings: Settings,
 }
 
 /** Telas com filtro de período e times no topo (Relatórios e Ajustes têm os seus). */
-const WITH_FILTERS = new Set<View>(['overview', 'benchmark', 'flow', 'deliveries', 'bugs'])
+const WITH_FILTERS = new Set<View>(['overview', 'benchmark', 'bugs', 'teams', 'flow', 'deliveries'])
 
 function Shell() {
   const { view } = useStore()
@@ -35,7 +38,8 @@ function Shell() {
   const Screen = SCREENS[view]
   return (
     <div className="app">
-      <TopBar onPresent={() => setSetupOpen(true)} />
+      <TopBar />
+      <SubNav actions={view === 'report' ? <button className="pill small-pill" onClick={() => setSetupOpen(true)}>Apresentar</button> : undefined} />
       {WITH_FILTERS.has(view) && <Filters />}
       {setupOpen && <PresentSetup onClose={() => setSetupOpen(false)} onStart={c => { setSetupOpen(false); setPresenting(c) }} />}
       <main><Screen /></main>
