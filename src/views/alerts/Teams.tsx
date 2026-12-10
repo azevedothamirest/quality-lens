@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { axisProps, Card, chartColors, ScoreBadge, tooltipStyle } from '../../components'
+import { axisProps, Card, chartColors, PageHeader, ScoreBadge, tooltipStyle } from '../../components'
 import { goalsFor } from '../../core/classify'
 import { computeMetrics, fmtPct, orgScore, withinGoal } from '../../core/metrics'
 import { usePaged } from '../../hooks/usePaged'
@@ -19,10 +19,7 @@ export function Teams() {
 
   return (
     <>
-      <section className="hero compact">
-        <span className="mono muted">Comparativo dos times · {period.label}</span>
-        <h1>Quem está <span className="mark">voando</span></h1>
-      </section>
+      <PageHeader title="Times" description="Classificação pela nota de qualidade e cada métrica contra a meta." context={period.label} />
       <div className="grid">
         <Card title="Classificação por nota" span={8} right={<span className="mono muted small">org. ponderada {org.weighted ?? 'n/d'} · simples {org.simple ?? 'n/d'}</span>}>
           <div className="table-wrap">

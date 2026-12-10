@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Card, FixTimeCard, HeatmapCard, IssueTable, Segmented } from '../../components'
+import { Card, FixTimeCard, HeatmapCard, IssueTable, PageHeader, Segmented } from '../../components'
 import { isCritical } from '../../core/classify'
 import { useScoped, useStore } from '../../state'
 import { usePaged } from '../../hooks/usePaged'
@@ -29,10 +29,7 @@ export function Bugs() {
 
   return (
     <>
-      <section className="hero compact">
-        <span className="mono muted">Ocorrências · {period.label}</span>
-        <h1>Bugs, <span className="mark">com origem</span></h1>
-      </section>
+      <PageHeader title="Ocorrências" description="Bugs achados no QA e em produção, com a entrega de origem." context={period.label} />
       <DrillBanner />
       <div className="grid">
         {origins.length > 0 && (

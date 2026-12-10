@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Card, plural, SOURCE_LABEL } from '../../components'
+import { Card, PageHeader, plural, SOURCE_LABEL } from '../../components'
 import { defaultSettings } from '../../core/classify'
 import { demoIssues } from '../../core/demo'
 import { parseImport } from '../../core/importFile'
@@ -47,10 +47,7 @@ export function Settings() {
 
   return (
     <>
-      <section className="hero compact">
-        <span className="mono muted">Configuração</span>
-        <h1>Do <span className="mark">seu jeito</span></h1>
-      </section>
+      <PageHeader title="Ajustes" description="De onde vêm os dados, metas, nomes dos times e como cada status é lido." />
       <div className="subnav no-print">
         <div className="subtabs" role="tablist" aria-label="Ajustes">
           {TABS.map(t => (

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { agree, Card, PeriodPicker, plural } from '../../components'
+import { agree, Card, PageHeader, PeriodPicker, plural } from '../../components'
 import { comparePeriods, compareTeams, type CompareRow, type Trend } from '../../core/compare'
 import { parsePeriod } from '../../core/period'
 import { fmtDays } from '../../core/timing'
@@ -51,10 +51,7 @@ export function Compare() {
 
   return (
     <>
-      <section className="hero compact">
-        <span className="mono muted">Comparar períodos · {a.label} → {b.label}</span>
-        <h1>O que <span className="mark">mudou</span></h1>
-      </section>
+      <PageHeader title="Comparar períodos" description="Dois períodos lado a lado: o que melhorou e o que piorou." context={`${a.label} → ${b.label}`} />
       <div className="grid">
         <Card title="Períodos" span={12}>
           <div className="compare-pickers">

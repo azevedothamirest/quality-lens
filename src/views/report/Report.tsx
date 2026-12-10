@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { CartesianGrid, Legend, Line, LineChart, XAxis, YAxis } from 'recharts'
-import { chartColors, IssueTable, ScoreBadge } from '../../components'
+import { chartColors, IssueTable, PageHeader, ScoreBadge } from '../../components'
 import { generateInsights } from '../../core/insights'
 import { computeMetrics, fmtPct, orgScore, scoreBand, withinGoal, type Metrics } from '../../core/metrics'
 import { currentMonth, monthOf, parsePeriod, periodIdFor, type Period, type PeriodKind } from '../../core/period'
@@ -51,10 +51,7 @@ export function Report() {
   return (
     <>
       <div className="report-controls no-print">
-        <section className="hero compact">
-          <span className="mono muted">Relatórios</span>
-          <h1>Pronto para <span className="mark">apresentar</span></h1>
-        </section>
+        <PageHeader title="Relatório do período" description="Um resumo pronto para imprimir ou salvar em PDF." />
         <div className="toolbar">
           <select value={kind} onChange={e => setKind(e.target.value as Kind)}>
             <option value="month">Mensal</option><option value="quarter">Trimestral</option><option value="half">Semestral</option><option value="year">Anual</option>

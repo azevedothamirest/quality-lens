@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Card, InsightCard, Segmented } from '../../components'
+import { Card, InsightCard, PageHeader, Segmented } from '../../components'
 import { generateInsights, type Tone } from '../../core/insights'
 import { usePaged } from '../../hooks/usePaged'
 import { useStore } from '../../state'
@@ -15,12 +15,9 @@ export function Alerts() {
 
   return (
     <>
-      <section className="hero compact">
-        <span className="mono muted">Alertas automáticos · {period.label}</span>
-        <h1>Onde <span className="mark">dói</span> agora</h1>
-      </section>
+      <PageHeader title="Alertas" description="O que pede atenção agora, com a sugestão do que fazer." context={period.label} />
       <div className="grid">
-        <Card title={`Alertas automáticos · metas: rejeição ≤ ${g.rejection}% · externos ≤ ${g.external}% · parado em teste ${g.agingDays}d`}
+        <Card title="Alertas do período" subtitle={`Metas: retrabalho até ${g.rejection}% · bugs em produção até ${g.external}% · fila de teste até ${g.agingDays} dias`}
           right={<Segmented value={tone} onChange={setTone} options={[
             { id: 'all', label: `Todos ${insights.length}` },
             { id: 'crit', label: `Críticos ${count('crit')}` },

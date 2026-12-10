@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Card, IssueTable, Segmented } from '../../components'
+import { Card, IssueTable, PageHeader, Segmented } from '../../components'
 import type { Stage } from '../../core/types'
 import { useStore } from '../../state'
 import { DrillBanner } from './DrillBanner'
@@ -19,10 +19,7 @@ export function Deliveries() {
   list = search(list, q).sort(byDate)
   return (
     <>
-      <section className="hero compact">
-        <span className="mono muted">Entregas · {period.label}</span>
-        <h1>Tudo que <span className="mark">saiu</span> (e o que está saindo)</h1>
-      </section>
+      <PageHeader title="Entregas" description="Tudo o que foi concluído no período e o que ainda está em andamento." context={period.label} />
       <DrillBanner />
       <div className="grid">
         <Card title={plural(list.length, 'entrega')} right={

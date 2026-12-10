@@ -4,7 +4,7 @@ import { CopyLink } from './CopyLink'
 
 /** Período e times. "Todas" limpa a seleção; clicar num time com todos ativos isola esse time. */
 export function Filters() {
-  const { months, period, setPeriodId, allSquads, squads, setSquads, settings, data } = useStore()
+  const { months, period, setPeriodId, allSquads, squads, setSquads, settings } = useStore()
   const all = squads.length === allSquads.length
   const toggle = (s: string) => {
     if (all) return setSquads([s])
@@ -19,7 +19,6 @@ export function Filters() {
           <button key={s} className={!all && squads.includes(s) ? 'chip on' : 'chip'} onClick={() => toggle(s)}>{settings.squads[s] ?? s}</button>
         ))}
       </div>
-      {data.source === 'demo' && <span className="chip mono warn-chip">dados de demonstração</span>}
       <span className="grow" />
       <CopyLink />
     </div>

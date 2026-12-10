@@ -4,10 +4,17 @@ import { useState } from 'react'
 export function CopyLink() {
   const [done, setDone] = useState(false)
   return (
-    <button className="ghost small" onClick={async () => {
-      await navigator.clipboard.writeText(location.href)
-      setDone(true)
-      setTimeout(() => setDone(false), 2000)
-    }}>{done ? 'Link copiado ✓' : 'Copiar link desta visão'}</button>
+    <button
+      className={done ? 'ghost icon-btn done' : 'ghost icon-btn'}
+      title="Copiar link desta visão (tela, período e times)"
+      aria-label={done ? 'Link copiado' : 'Copiar link desta visão'}
+      onClick={async () => {
+        await navigator.clipboard.writeText(location.href)
+        setDone(true)
+        setTimeout(() => setDone(false), 2000)
+      }}
+    >
+      {done ? '✓ copiado' : '🔗'}
+    </button>
   )
 }

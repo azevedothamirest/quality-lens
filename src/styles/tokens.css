@@ -12,6 +12,14 @@
   --danger: #f87171;
   --glow-lilac: rgba(167, 139, 250, 0.18);
   --glow-green: rgba(34, 215, 96, 0.12);
+  /* escala de texto (corpo 15px, linhas arejadas) */
+  --text-xs: 12px;
+  --text-sm: 13.5px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  /* espaçamento em passos de 4px */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --radius: 18px;
   color-scheme: dark;
 }
 :root[data-theme='light'] {
@@ -20,11 +28,11 @@
   --surface-2: rgba(255, 255, 255, 0.95);
   --border: rgba(0, 0, 0, 0.09);
   --fg: #0a0a0a;
-  --muted: #555;
-  --lilac: #7c5ce0;
-  --green: #12a548;
-  --warn: #b7791f;
-  --danger: #d23c3c;
+  --muted: #4f4f4f;
+  --lilac: #5f3dc4;
+  --green: #0b7a35;
+  --warn: #8a5a00;
+  --danger: #b42323;
   --glow-lilac: rgba(167, 139, 250, 0.28);
   --glow-green: rgba(34, 215, 96, 0.16);
   color-scheme: light;

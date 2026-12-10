@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { axisProps, Card, chartColors, Kpi, tooltipStyle } from '../../components'
+import { axisProps, Card, chartColors, Kpi, PageHeader, tooltipStyle } from '../../components'
 import { computeMetrics, fmtPct, withinGoal } from '../../core/metrics'
 import { daysBetween } from '../../core/period'
 import { useScoped, useStore } from '../../state'
@@ -35,10 +35,7 @@ export function Flow() {
 
   return (
     <>
-      <section className="hero compact">
-        <span className="mono muted">Fluxo de entrega · {period.label}</span>
-        <h1>Da ideia à <span className="mark">entrega</span></h1>
-      </section>
+      <PageHeader title="Fluxo" description="Por onde as entregas passam e onde ficam paradas." context={period.label} />
       <div className="grid">
         <Kpi label="Taxa de conclusão" value={fmtPct(m.completion)} sub="(concluídas + ½ em teste) ÷ iniciadas" />
         <Kpi label="Eficiência do fluxo" value={fmtPct(m.flowEfficiency)} sub="concluídas ÷ iniciadas" />
