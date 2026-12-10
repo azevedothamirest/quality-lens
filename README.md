@@ -25,6 +25,7 @@ Lê as issues do Jira, Trello ou Azure DevOps, transforma em indicadores por tim
 [O que faz](#-o-que-faz) &nbsp;·&nbsp;
 [Princípios](#-princípios) &nbsp;·&nbsp;
 [Começar](#-começar) &nbsp;·&nbsp;
+[**Guia de uso**](docs/guia-de-uso.md) &nbsp;·&nbsp;
 [Seus dados](#-usando-seus-dados) &nbsp;·&nbsp;
 [Métricas](docs/metricas.md) &nbsp;·&nbsp;
 [Arquitetura](docs/arquitetura.md)
@@ -95,6 +96,9 @@ flowchart LR
 | 🛠️ **Configurável sem código** | Se o seu Jira usa "Homologação" ou um tipo "Bug interno" próprio, é só ajustar na tela |
 
 ## 🚀 Começar
+
+> [!TIP]
+> **Vai usar com os dados da sua empresa?** Siga o [📘 Guia de uso](docs/guia-de-uso.md): instalação, Jira/Trello/Azure, configuração e privacidade, passo a passo.
 
 Requer **Node.js 20+**.
 
