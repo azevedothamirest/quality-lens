@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Card, SOURCE_LABEL } from '../../components'
+import { Card, plural, SOURCE_LABEL } from '../../components'
 import { defaultSettings } from '../../core/classify'
 import { demoIssues } from '../../core/demo'
 import { parseImport } from '../../core/importFile'
@@ -41,8 +41,8 @@ export function Settings() {
     const r = parseImport(f.name, await f.text())
     if (!r.ok) return setMsg({ tone: 'crit', text: r.error })
     replaceData(r.raw, r.source)
-    const skipped = r.warnings.length ? ` ${r.warnings.length} linhas ignoradas (${r.warnings.slice(0, 2).join('; ')}…)` : ''
-    setMsg({ tone: skipped ? 'crit' : 'ok', text: `${r.raw.length} itens importados de ${SOURCE_LABEL[r.source]}.${skipped}` })
+    const skipped = r.warnings.length ? ` ${plural(r.warnings.length, 'linha ignorada', 'linhas ignoradas')} (${r.warnings.slice(0, 2).join('; ')}…)` : ''
+    setMsg({ tone: skipped ? 'crit' : 'ok', text: `${plural(r.raw.length, 'item importado', 'itens importados')} de ${SOURCE_LABEL[r.source]}.${skipped}` })
   }
 
   return (
@@ -62,7 +62,7 @@ export function Settings() {
         {tab === 'data' && (
           <>
         <Card title="Dados" span={6}>
-          <p>Fonte atual: <strong>{SOURCE_LABEL[data.source]}</strong> · {data.raw.length} itens ({issues.length} reconhecidos) · {new Date(data.importedAt).toLocaleString('pt-BR')}</p>
+          <p>Fonte atual: <strong>{SOURCE_LABEL[data.source]}</strong> · {plural(data.raw.length, 'item', 'itens')} ({plural(issues.length, 'reconhecido')}) · {new Date(data.importedAt).toLocaleString('pt-BR')}</p>
           <p className="muted small">Tudo fica no seu navegador. Nada é enviado para servidor nenhum.</p>
           <div className="row">
             <button className="pill" onClick={() => file.current?.click()}>Importar CSV ou JSON</button>
@@ -114,7 +114,7 @@ export function Settings() {
           <dl className="rules-summary">
             {SUMMARY.map(([label, get]) => {
               const v = get(settings.rules)
-              return <div key={label}><dt className="muted">{label}</dt><dd title={v.join(', ')}>{v.length} {v.length === 1 ? 'nome' : 'nomes'}</dd></div>
+              return <div key={label}><dt className="muted">{label}</dt><dd title={v.join(', ')}>{plural(v.length, 'nome')}</dd></div>
             })}
           </dl>
         </Card>

@@ -133,7 +133,7 @@ export function Report() {
           </>
         )}
 
-        <h2 className="mono page-break">Entregas concluídas{delivered.length > 25 && ` · ${listedDeliveries.length} com bugs de ${delivered.length}`}</h2>
+        <h2 className="mono page-break">Entregas concluídas{delivered.length > 25 && ` · ${listedDeliveries.length} com bugs, de ${delivered.length}`}</h2>
         <IssueTable issues={listedDeliveries} empty="Nenhuma entrega concluída." />
         <h2 className="mono">Bugs do período</h2>
         <IssueTable issues={inPeriod.filter(i => i.kind !== 'delivery')} showKind empty="Nenhum bug no período." />

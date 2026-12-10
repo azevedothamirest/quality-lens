@@ -5,6 +5,7 @@ import { useScoped, useStore } from '../../state'
 import { usePaged } from '../../hooks/usePaged'
 import { DrillBanner } from './DrillBanner'
 import { byDate, search, useFilteredIssues } from './filters'
+import { plural } from '../../core/text'
 
 export function Bugs() {
   const { period, drill, issues } = useStore()
@@ -44,7 +45,7 @@ export function Bugs() {
         )}
         <FixTimeCard issues={scoped} months={period.months} />
         <HeatmapCard issues={scoped} months={heatMonths} />
-        <Card title={`${list.length} bugs`} right={
+        <Card title={plural(list.length, 'bug')} right={
           <div className="toolbar">
             <input placeholder="Buscar chave ou título" value={q} onChange={e => setQ(e.target.value)} />
             <label className="check"><input type="checkbox" checked={critical} onChange={e => setCritical(e.target.checked)} /> só críticos</label>

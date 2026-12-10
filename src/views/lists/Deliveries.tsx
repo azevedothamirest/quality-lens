@@ -4,6 +4,7 @@ import type { Stage } from '../../core/types'
 import { useStore } from '../../state'
 import { DrillBanner } from './DrillBanner'
 import { byDate, search, useFilteredIssues } from './filters'
+import { plural } from '../../core/text'
 
 export function Deliveries() {
   const { period } = useStore()
@@ -24,7 +25,7 @@ export function Deliveries() {
       </section>
       <DrillBanner />
       <div className="grid">
-        <Card title={`${list.length} entregas`} right={
+        <Card title={plural(list.length, 'entrega')} right={
           <div className="toolbar">
             <input placeholder="Buscar chave ou título" value={q} onChange={e => setQ(e.target.value)} />
             <label className="check"><input type="checkbox" checked={onlyBugged} onChange={e => setOnlyBugged(e.target.checked)} /> com bugs</label>

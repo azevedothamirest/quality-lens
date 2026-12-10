@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Modal, PeriodPicker } from '../../components'
 import { useStore } from '../../state'
 import { loadSavedConfig, saveConfig, SLIDES, toggle, type PresentConfig } from './config'
+import { plural } from '../../core/text'
 
 /** Popup para escolher o que apresentar. Lembra a última escolha de título, slides e tempo. */
 export function PresentSetup({ onStart, onClose }: { onStart: (c: PresentConfig) => void; onClose: () => void }) {
@@ -23,7 +24,7 @@ export function PresentSetup({ onStart, onClose }: { onStart: (c: PresentConfig)
   return (
     <Modal title="Configurar apresentação" onClose={onClose} footer={close => (
         <>
-          <span className="muted small">{c.slides.length} slide{c.slides.length === 1 ? '' : 's'} · setas para navegar · Esc para sair</span>
+          <span className="muted small">{plural(c.slides.length, 'slide')} · setas para navegar · Esc para sair</span>
           <span className="grow" />
           <button className="ghost" onClick={() => close()}>Cancelar</button>
           <button className="pill" disabled={!c.slides.length} onClick={start}>Começar</button>

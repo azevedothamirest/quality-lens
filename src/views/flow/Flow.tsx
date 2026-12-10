@@ -7,6 +7,7 @@ import { useScoped, useStore } from '../../state'
 import { goalsFor } from '../../core/classify'
 import { usePaged } from '../../hooks/usePaged'
 import { TestTimeCard } from '../../components'
+import { plural } from '../../core/text'
 
 export function Flow() {
   const { period, settings, squads, go } = useStore()
@@ -42,7 +43,7 @@ export function Flow() {
         <Kpi label="Taxa de conclusão" value={fmtPct(m.completion)} sub="(concluídas + ½ em teste) ÷ iniciadas" />
         <Kpi label="Eficiência do fluxo" value={fmtPct(m.flowEfficiency)} sub="concluídas ÷ iniciadas" />
         <Kpi label={`1º ciclo de QA · meta ${g.firstPass}%`} value={fmtPct(m.firstPass)} tone={withinGoal.firstPass(m, g) === null ? 'na' : withinGoal.firstPass(m, g) ? 'ok' : 'crit'} sub="concluídas sem nenhum bug interno" />
-        <Kpi label="Retrabalho" value={fmtPct(m.rejection)} sub={`${m.internalBugs} bugs internos ÷ ${m.delivered} entregas`} />
+        <Kpi label="Retrabalho" value={fmtPct(m.rejection)} sub={`${plural(m.internalBugs, 'bug interno', 'bugs internos')} ÷ ${plural(m.delivered, 'entrega')}`} />
 
         <Card title="Etapas" span={12}>
           <div className="pipeline">

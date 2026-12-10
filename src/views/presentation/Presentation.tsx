@@ -9,6 +9,7 @@ import { addMonths, monthLabel, parsePeriod } from '../../core/period'
 import { useStore } from '../../state'
 
 import { AUTO_SECONDS, type PresentConfig, type SlideId } from './config'
+import { plural } from '../../core/text'
 
 /** Tela cheia passando pelos principais números, para retrospectivas e reuniões. */
 export function Presentation({ config, onExit }: { config: PresentConfig; onExit: () => void }) {
@@ -87,7 +88,7 @@ export function Presentation({ config, onExit }: { config: PresentConfig; onExit
           {ranked.map(r => (
             <li key={r.s}>
               <span className="grow">{settings.squads[r.s] ?? r.s}</span>
-              <span className="muted">{r.m.delivered} entregas · retrabalho {fmtPct(r.m.rejection)}</span>
+              <span className="muted">{plural(r.m.delivered, 'entrega')} · retrabalho {fmtPct(r.m.rejection)}</span>
               <ScoreBadge score={r.m.score} />
             </li>
           ))}

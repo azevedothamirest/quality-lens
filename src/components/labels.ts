@@ -12,5 +12,4 @@ export const TONE_ICON: Record<Tone, string> = { crit: '●', warn: '▲', ok: '
 
 export const SOURCE_LABEL: Record<Source, string> = { demo: 'dados de demonstração', csv: 'CSV importado', jira: 'Jira', trello: 'Trello', azure: 'Azure DevOps' }
 
-/** "1 time", "3 times". */
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+export { agree, plural } from '../core/text'

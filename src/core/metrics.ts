@@ -1,6 +1,7 @@
 import { isCritical } from './classify'
 import { monthOf } from './period'
 import type { Goals, Issue, MonthKey } from './types'
+import { fmtNumber } from './text'
 
 /** Abaixo disso a amostra é sinalizada e não concorre a destaques. */
 export const SMALL_SAMPLE = 5
@@ -124,5 +125,5 @@ export function median(xs: number[]): number | null {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
 }
 
-export const fmtPct = (v: number | null, digits = 0) => (v === null ? 'n/d' : `${v.toFixed(digits)}%`)
+export const fmtPct = (v: number | null, digits = 0) => (v === null ? 'n/d' : `${fmtNumber(v, digits)}%`)
 export const fmtNum = (v: number | null) => (v === null ? 'n/d' : String(v))

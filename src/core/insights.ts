@@ -2,6 +2,7 @@ import { goalsFor, isCritical } from './classify'
 import { computeMetrics, median, SMALL_SAMPLE, type Metrics } from './metrics'
 import { addMonths, daysBetween, monthLabel, monthOf } from './period'
 import type { Issue, MonthKey, Settings } from './types'
+import { fmtNumber, plural } from './text'
 
 export type Tone = 'crit' | 'warn' | 'ok'
 export type Scope = 'period' | 'history' | 'now' | 'window'
@@ -42,7 +43,7 @@ interface Ctx {
 
 const bySquad = (issues: Issue[], s: string) => issues.filter(i => i.squad === s)
 const lastMonth = (ms: MonthKey[]) => ms[ms.length - 1]
-const p = (v: number, d = 0) => `${v.toFixed(d)}%`
+const p = (v: number, d = 0) => `${fmtNumber(v, d)}%`
 
 /** Meses com dados, ordenados, para uma squad. */
 function historyMonths(issues: Issue[]): MonthKey[] {
@@ -77,7 +78,7 @@ const rules: Rule[] = [
     return [{
       rule: 'streak-rejection', tone: 'crit', scope: 'history', magnitude: st.len,
       title: 'Retrabalho acima da meta há vários meses',
-      rows: [{ squad: c.name(s), value: `${st.len} meses`, note: `até ${monthLabel(st.end)}${st.ongoing ? ' · em curso' : ''}` }],
+      rows: [{ squad: c.name(s), value: plural(st.len, 'mês', 'meses'), note: `até ${monthLabel(st.end)}${st.ongoing ? ' · em curso' : ''}` }],
       action: 'Revise critérios de aceite e testes antes do QA. Se quase todos estouram, a meta pode estar desalinhada.',
       drill: { squad: s, kind: 'internalBug' },
     }]
@@ -102,7 +103,7 @@ const rules: Rule[] = [
     return [...counts].filter(([, l]) => l.length >= 3 && l.length / bugs.length >= 0.3).map(([epic, l]) => ({
       rule: 'epic-hotspot', tone: 'crit' as Tone, scope: 'period' as Scope, magnitude: l.length,
       title: `O épico ${epic} reúne ${p((l.length / bugs.length) * 100)} dos bugs`,
-      rows: [{ squad: c.name(l[0].squad), value: `${l.length} bugs`, note: epic }],
+      rows: [{ squad: c.name(l[0].squad), value: plural(l.length, 'bug'), note: epic }],
       action: 'Vale um olhar de arquitetura/refino nesse épico antes das próximas entregas.',
       drill: { keys: l.map(i => i.key) },
     }))
@@ -114,8 +115,8 @@ const rules: Rule[] = [
     const oldest = Math.max(...stuck.map(i => daysBetween(i.testSince!, c.now)))
     return [{
       rule: 'test-aging', tone: 'crit', scope: 'now', magnitude: oldest,
-      title: `Entregas esperando teste há mais de ${c.settings.goals.agingDays} dias`,
-      rows: [{ squad: c.name(s), value: `${stuck.length}`, note: `mais antiga: ${Math.round(oldest)} dias` }],
+      title: `Entregas esperando teste há mais de ${plural(c.settings.goals.agingDays, 'dia')}`,
+      rows: [{ squad: c.name(s), value: `${stuck.length}`, note: `mais antiga: ${plural(Math.round(oldest), 'dia')}` }],
       action: 'Fila de teste travada: verifique ambiente, massa de dados ou dependência de outro time.',
       drill: { squad: s, kind: 'delivery', keys: stuck.map(i => i.key) },
     }]
@@ -135,7 +136,7 @@ const rules: Rule[] = [
       return [{
         rule: 'bug-variation', tone: delta > 0 ? 'warn' : 'ok', scope: 'period', magnitude: Math.abs(delta),
         title: delta > 0 ? 'Mais bugs escapando que no mês passado' : 'Menos bugs escapando que no mês passado',
-        rows: [{ squad: c.name(s), value: `${delta > 0 ? '+' : ''}${delta.toFixed(1)} p.p.${rel}`, note: `${p(before.externalRate!, 1)} → ${p(now.externalRate!, 1)}` }],
+        rows: [{ squad: c.name(s), value: `${delta > 0 ? '+' : ''}${fmtNumber(delta, 1)} p.p.${rel}`, note: `${p(before.externalRate!, 1)} → ${p(now.externalRate!, 1)}` }],
         drill: { squad: s, kind: 'externalBug', months: c.months },
       }]
     })
@@ -152,7 +153,7 @@ const rules: Rule[] = [
     return [{
       rule: 'year-trend', tone: slope > 0 ? 'warn' : 'ok', scope: 'period', magnitude: Math.abs(slope),
       title: slope > 0 ? 'Bugs em produção crescendo mês a mês' : 'Bugs em produção caindo mês a mês',
-      rows: [{ squad: 'Organização', value: `${slope > 0 ? '+' : ''}${slope.toFixed(1)} p.p./mês` }],
+      rows: [{ squad: 'Organização', value: `${slope > 0 ? '+' : ''}${fmtNumber(slope, 1)} p.p./mês` }],
     }]
   },
   // ⚠️ Rejeição muito acima da mediana
@@ -232,7 +233,7 @@ const rules: Rule[] = [
     return [{
       rule: 'goal-streak', tone: 'ok', scope: 'window', magnitude: st.len,
       title: 'Meta de bugs em produção batida em sequência',
-      rows: [{ squad: c.name(s), value: `${st.len} meses`, note: `até ${monthLabel(st.end)}` }],
+      rows: [{ squad: c.name(s), value: plural(st.len, 'mês', 'meses'), note: `até ${monthLabel(st.end)}` }],
     }]
   }),
   // ✅ Zero bugs críticos com base real
@@ -242,7 +243,7 @@ const rules: Rule[] = [
     return [{
       rule: 'zero-critical', tone: 'ok', scope: 'period', magnitude: m.delivered,
       title: 'Nenhum bug grave em produção',
-      rows: [{ squad: c.name(s), value: `${m.delivered} entregas` }],
+      rows: [{ squad: c.name(s), value: plural(m.delivered, 'entrega') }],
     }]
   }),
 ]
@@ -261,7 +262,7 @@ function consolidate(list: Insight[], totalSquads: number): Insight[] {
     const rows = g.flatMap(i => i.rows)
     return {
       ...g[0],
-      title: `${g[0].title} · ${g.length} de ${totalSquads} times`,
+      title: `${g[0].title} · ${g.length} de ${plural(totalSquads, 'time')}`,
       rows,
       magnitude: Math.max(...g.map(i => i.magnitude)) + g.length * 100,
       drill: g[0].drill ? { ...g[0].drill, squad: undefined, keys: g.flatMap(i => i.drill?.keys ?? []) || undefined } : undefined,

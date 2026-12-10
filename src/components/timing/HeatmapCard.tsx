@@ -5,6 +5,7 @@ import { usePaged } from '../../hooks/usePaged'
 import type { Issue, MonthKey } from '../../core/types'
 import { monthLabel } from '../../core/period'
 import { heatmap } from '../../core/timing'
+import { plural } from '../../core/text'
 
 /** Mapa de calor de bugs por épico ou componente ao longo dos meses. */
 export function HeatmapCard({ issues, months }: { issues: Issue[]; months: MonthKey[] }) {
@@ -24,7 +25,7 @@ export function HeatmapCard({ issues, months }: { issues: Issue[]; months: Month
                   <td><strong>{r.group}</strong></td>
                   {shownMonths.map(m => {
                     const n = r.cells.get(m) ?? 0
-                    return <td key={m} className="heat-cell" style={{ ['--a' as string]: n / map.max }} title={`${n} bugs em ${monthLabel(m)}`}>{n || ''}</td>
+                    return <td key={m} className="heat-cell" style={{ ['--a' as string]: n / map.max }} title={`${plural(n, 'bug')} em ${monthLabel(m)}`}>{n || ''}</td>
                   })}
                   <td><strong>{r.total}</strong></td>
                 </tr>

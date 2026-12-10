@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Card, PeriodPicker } from '../../components'
+import { agree, Card, PeriodPicker, plural } from '../../components'
 import { comparePeriods, compareTeams, type CompareRow, type Trend } from '../../core/compare'
 import { parsePeriod } from '../../core/period'
 import { fmtDays } from '../../core/timing'
 import { useStore } from '../../state'
 
-const TREND: Record<Trend, { icon: string; cls: string; label: string }> = {
-  better: { icon: '▲', cls: 'up', label: 'melhorou' },
-  worse: { icon: '▼', cls: 'down', label: 'piorou' },
-  same: { icon: '=', cls: 'muted', label: 'estável' },
-  na: { icon: '·', cls: 'muted', label: 'sem dado' },
+const TREND: Record<Trend, { icon: string; cls: string; label: string; one: string; many: string }> = {
+  better: { icon: '▲', cls: 'up', label: 'melhorou', one: 'melhorou', many: 'melhoraram' },
+  worse: { icon: '▼', cls: 'down', label: 'piorou', one: 'piorou', many: 'pioraram' },
+  same: { icon: '=', cls: 'muted', label: 'estável', one: 'ficou estável', many: 'ficaram estáveis' },
+  na: { icon: '·', cls: 'muted', label: 'sem dado', one: 'sem dado', many: 'sem dado' },
 }
 
 const num = (v: number, digits = 1) => v.toLocaleString('pt-BR', { maximumFractionDigits: digits })
@@ -75,7 +75,7 @@ export function Compare() {
           <div className="compare-summary">
             {(['better', 'worse', 'same'] as const).map(t => (
               <div key={t}>
-                <strong className={TREND[t].cls}>{TREND[t].icon} {by(t).length} {by(t).length === 1 ? 'indicador' : 'indicadores'} {TREND[t].label}</strong>
+                <strong className={TREND[t].cls}>{TREND[t].icon} {plural(by(t).length, 'indicador', 'indicadores')} {agree(by(t).length, TREND[t].one, TREND[t].many)}</strong>
                 <span className="muted small">{by(t).map(r => r.label).join(' · ') || '—'}</span>
               </div>
             ))}

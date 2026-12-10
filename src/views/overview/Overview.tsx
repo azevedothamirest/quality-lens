@@ -7,6 +7,7 @@ import { monthLabel } from '../../core/period'
 import { useScoped, useStore } from '../../state'
 import { goalsFor } from '../../core/classify'
 import { Delta } from './Delta'
+import { plural } from '../../core/text'
 
 export function Overview() {
   const { period, settings, squads, issues, go } = useStore()
@@ -39,19 +40,19 @@ export function Overview() {
   return (
     <>
       <section className="hero">
-        <span className="mono muted">Visão geral · {period.label} · {squads.length} time{squads.length > 1 ? 's' : ''}</span>
+        <span className="mono muted">Visão geral · {period.label} · {plural(squads.length, 'time')}</span>
         <h1>A qualidade do seu time, <span className="mark">em foco</span></h1>
       </section>
       <div className="grid">
         <Kpi label="Entregas concluídas" value={m.delivered} sub={<Delta now={m.delivered} before={prev.delivered} unit="" />} />
         <Kpi label={`Rejeição · meta ${g.rejection}%`} value={fmtPct(m.rejection)} tone={tone(withinGoal.rejection(m, g))}
-          sub={<>{m.internalBugs} bugs internos · <Delta now={m.rejection} before={prev.rejection} invert /></>} />
+          sub={<>{plural(m.internalBugs, 'bug interno', 'bugs internos')} · <Delta now={m.rejection} before={prev.rejection} invert /></>} />
         <Kpi label={`Bugs externos · meta ${g.external}%`} value={fmtPct(m.externalRate)} tone={tone(withinGoal.external(m, g))}
-          sub={<>{m.externalBugs} em produção · {m.criticalExternal} críticos</>} />
+          sub={<>{m.externalBugs} em produção · {plural(m.criticalExternal, 'crítico')}</>} />
         <Kpi label="Nota da organização" value={org.weighted ?? 'n/d'} tone={scoreBand(org.weighted).tone}
           sub={<>{scoreBand(org.weighted).label} · média simples {org.simple ?? 'n/d'}{org.divergent && <span className="down"> · ⚠ divergência</span>}</>} />
 
-        <Card title="Últimos 12 meses" span={8} right={marks.length ? <span className="mono muted small">{marks.length} marco{marks.length > 1 ? 's' : ''}</span> : <button className="link mono" onClick={() => go('settings')}>+ anotar marco</button>}>
+        <Card title="Últimos 12 meses" span={8} right={marks.length ? <span className="mono muted small">{plural(marks.length, 'marco')}</span> : <button className="link mono" onClick={() => go('settings')}>+ anotar marco</button>}>
           <ResponsiveContainer width="100%" height={300}>
             <ComposedChart data={trend} margin={{ left: -16, right: 0 }}>
               <CartesianGrid stroke="var(--border)" vertical={false} />
